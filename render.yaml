@@ -1,0 +1,22 @@
+# Blueprint opcional de Render para desplegar la API (server/).
+# Render → New → Blueprint → selecciona este repositorio.
+# Después rellena MONGODB_URI en el panel (no se guarda aquí).
+services:
+  - type: web
+    name: donde-cenamos-api
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build -w server
+    startCommand: npm run start -w server
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "24"
+      - key: MONGODB_URI
+        sync: false
+      - key: CORS_ORIGINS
+        value: https://guillermoriveragallego.github.io
+      - key: TRUST_PROXY
+        value: "1"
