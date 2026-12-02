@@ -8,6 +8,7 @@ import { RestaurantCover } from '../components/restaurant/RestaurantCover';
 import { PendingBadge } from '../components/restaurant/RestaurantCard';
 import { IconButton } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/misc';
+import { NotesSection } from '../components/restaurant/NotesSection';
 
 export default function RestaurantDetailPage() {
   const { id } = useParams();
@@ -86,6 +87,8 @@ export default function RestaurantDetailPage() {
             <p className="whitespace-pre-line text-soft">{r.notes}</p>
           </div>
         )}
+
+        <NotesSection restaurant={r} />
 
         <Link to="/decidir" className="flex h-14 items-center justify-center gap-2 rounded-2xl bg-flame font-bold text-ink shadow-[0_10px_30px_-10px_rgba(255,92,26,0.8)] active:scale-[0.98]">
           <Dices className="size-5" /> ¿Indecisos? Jugad a decidir

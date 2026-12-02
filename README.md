@@ -4,14 +4,14 @@ PWA para el grupo de amigos que nunca se pone de acuerdo sobre dónde cenar en Z
 
 **App:** https://guillermoriveragallego.github.io/the-real-dinner/
 
-Es **solo frontend**: no hay servidor ni base de datos. Los restaurantes están en un archivo del código y lo demás (tu nombre, los amigos que has usado, los filtros) se guarda en el propio móvil. Funciona también sin conexión una vez abierta.
+La web es estática (GitHub Pages). Los restaurantes están en un archivo del código; los **comentarios y valoraciones** del grupo se guardan en **Supabase** (opcional), y lo demás (tu nombre, los amigos que has usado, los filtros) en el propio móvil. Funciona también sin conexión una vez abierta (los comentarios, en solo lectura).
 
 ## Qué incluye
 
 | Sección | Qué hace |
 | --- | --- |
 | **Inicio** | Saludo, «¿Dónde cenamos hoy?», recomendación aleatoria, pendientes de probar, carruseles por categoría y accesos rápidos. |
-| **Restaurantes** | Buscador, chips de categorías (selección múltiple), orden por nombre o precio y ficha con enlace a Google Maps. |
+| **Restaurantes** | Buscador, chips de categorías (selección múltiple), orden por nombre, precio o valoración, y ficha con enlace a Google Maps y comentarios del grupo («Goiko · Nacho: no pidáis las patatas»). |
 | **Decidir** | 🎡 Ruleta · ☝️ Selector de dedos multitáctil · 💘 Swipe por turnos · ⚔️ Torneo de eliminación. El ganador se puede mandar al grupo por WhatsApp. |
 
 ## ✏️ Añadir o cambiar restaurantes
@@ -40,6 +40,23 @@ Todo está en **[`client/src/data/restaurants.ts`](client/src/data/restaurants.t
 
 Después de editar, publica (ver abajo). `npm test` comprueba el archivo: nombres repetidos, categorías mal escritas, enlaces sin `https://`…
 
+## 💬 Comentarios y valoraciones (Supabase)
+
+Opcional: sin configurar, la app funciona igual pero sin comentarios.
+
+1. Crea un proyecto gratuito en [supabase.com](https://supabase.com) (*New project*; región Europa).
+2. *SQL Editor → New query*: pega **todo** [`supabase/schema.sql`](supabase/schema.sql) y pulsa *Run*.
+3. *Project Settings → API* (o el botón *Connect*): copia la **Project URL** y la **Publishable key** (`sb_publishable_…`, o la antigua *anon public*) en [`client/src/config.ts`](client/src/config.ts).
+4. `npm run deploy` y sube los cambios.
+
+Seguridad:
+
+- La clave *publishable/anon* es **pública por diseño** (va dentro de la web). Lo que se puede hacer con ella lo limitan las reglas RLS de `schema.sql`: **leer y añadir** comentarios. No se puede editar ni borrar desde la web, así que nadie puede vaciar la tabla.
+- Para corregir o borrar un comentario: Supabase → *Table Editor* → `notes`.
+- **Nunca** pongas la *secret* / *service_role* key en el código.
+- Los nombres no están verificados (no hay cuentas): cada uno firma como quiere.
+- El plan gratuito de Supabase pausa el proyecto tras ~1 semana sin actividad; se reactiva desde el panel con un clic.
+
 ## Desarrollo
 
 Requisitos: Node 20+ (probado con Node 24).
@@ -54,7 +71,7 @@ Desde el móvil en la misma wifi: `http://<IP-del-PC>:5173/the-real-dinner/`.
 | Comando | Qué hace |
 | --- | --- |
 | `npm run dev` | Servidor de desarrollo con recarga en caliente |
-| `npm test` | Tests (azar de los juegos, filtros y el archivo de restaurantes) |
+| `npm test` | Tests (azar de los juegos, filtros, comentarios y el archivo de restaurantes) |
 | `npm run typecheck` | Comprobación de tipos |
 | `npm run build` | Compila en `client/dist` |
 | `npm run deploy` | Compila y publica el build en la raíz del repo para GitHub Pages |
@@ -85,10 +102,12 @@ Detalles:
 the-real-dinner/
 ├── client/
 │   ├── src/data/restaurants.ts   ← la lista de restaurantes
+│   ├── src/config.ts             ← URL y clave pública de Supabase
 │   ├── src/lib/                  Lógica pura y testeada: random, wheel, tournament, swipe, fingers, filters
 │   ├── src/components/           UI, restaurante, juegos, layout
 │   ├── src/pages/                Inicio, Restaurantes, Ficha, Decidir y pages/games/
 │   └── scripts/                  Iconos, fallback 404 y publicación en la raíz
+├── supabase/schema.sql           Tabla de comentarios + reglas de seguridad (RLS)
 └── index.html, assets/, sw.js…   Build publicado (lo genera `npm run deploy`)
 ```
 

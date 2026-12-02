@@ -48,7 +48,19 @@ export default defineConfig({
         cleanupOutdatedCaches: true,
         runtimeCaching: [
           {
-            urlPattern: ({ request, url }) => request.destination === 'image' && url.origin !== self.location.origin,
+            // Comentarios de Supabase: red primero; sin conexión se ven los últimos descargados.
+            // Las escrituras (POST) nunca se cachean ni se encolan.
+            urlPattern: ({ url, request }) => url.hostname.endsWith('.supabase.co') && url.pathname.startsWith('/rest/') && request.method === 'GET',
+            handler: 'NetworkFirst',
+            options: {
+              cacheName: 'supabase-notes',
+              networkTimeoutSeconds: 6,
+              expiration: { maxEntries: 20, maxAgeSeconds: 60 * 60 * 24 * 30 },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+          {
+            urlPattern: ({ request, url }) => request.destination === 'image' && url.origin !== self.location.origin && !url.hostname.endsWith('.supabase.co'),
             handler: 'CacheFirst',
             options: {
               cacheName: 'images',

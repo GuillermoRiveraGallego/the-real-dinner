@@ -6,6 +6,7 @@ import type { Restaurant } from '../../types';
 import { CATEGORY_MAP } from '../../lib/categories';
 import { formatPrice } from '../../lib/format';
 import { RestaurantCover } from './RestaurantCover';
+import { useNotes } from '../../lib/notes';
 
 export function PendingBadge({ className = '' }: { className?: string }) {
   return (
@@ -17,6 +18,7 @@ export function PendingBadge({ className = '' }: { className?: string }) {
 
 /** Fila de la lista de restaurantes. */
 export function RestaurantCard({ r, index = 0 }: { r: Restaurant; index?: number }) {
+  const s = useNotes().summary.get(r.id);
   return (
     <motion.div
       layout
@@ -35,6 +37,16 @@ export function RestaurantCard({ r, index = 0 }: { r: Restaurant; index?: number
             <h3 className="truncate font-display text-lg leading-tight font-extrabold tracking-tight">{r.name}</h3>
             {r.pricePerPerson !== null && <span className="shrink-0 text-sm font-bold text-flame-300">{formatPrice(r.pricePerPerson)}</span>}
           </div>
+          {s && (
+            <p className="mt-1 flex items-center gap-2 text-[13px] text-mute">
+              {s.avg !== null && (
+                <span className="font-bold text-sun">
+                  ★ {s.avg.toFixed(1)} <span className="font-normal text-mute">({s.ratingCount})</span>
+                </span>
+              )}
+              <span>💬 {s.noteCount}</span>
+            </p>
+          )}
           <div className="mt-1.5 flex min-w-0 items-center gap-1.5 overflow-hidden">
             {r.pending && <PendingBadge />}
             {r.categories.slice(0, 2).map((c) => (
@@ -58,12 +70,16 @@ export function RestaurantCard({ r, index = 0 }: { r: Restaurant; index?: number
 
 /** Tarjeta vertical para carruseles horizontales. */
 export function RestaurantTile({ r, badge }: { r: Restaurant; badge?: ReactNode }) {
+  const avg = useNotes().summary.get(r.id)?.avg ?? null;
   return (
     <Link to={`/restaurantes/${r.id}`} className="block w-40 shrink-0 snap-start transition active:scale-95">
       <div className="relative">
         <RestaurantCover restaurant={r} className="aspect-[4/5] w-full" emojiSize="text-5xl" />
         <div className="absolute inset-x-0 bottom-0 h-1/2 rounded-b-[var(--radius-card)] bg-gradient-to-t from-black/75 to-transparent" />
         {badge && <div className="absolute top-2.5 left-2.5">{badge}</div>}
+        {avg !== null && (
+          <span className="absolute bottom-2.5 left-2.5 rounded-full bg-black/55 px-2 py-0.5 text-xs font-bold text-sun backdrop-blur">★ {avg.toFixed(1)}</span>
+        )}
         {r.pricePerPerson !== null && (
           <span className="absolute right-2.5 bottom-2.5 rounded-full bg-black/55 px-2 py-0.5 text-xs font-bold backdrop-blur">{formatPrice(r.pricePerPerson)}</span>
         )}

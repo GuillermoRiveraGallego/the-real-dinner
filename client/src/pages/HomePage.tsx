@@ -3,12 +3,14 @@ import { Link, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, Dices, RotateCw } from 'lucide-react';
 import { useUser } from '../context/UserContext';
-import { ALL_RESTAURANTS } from '../lib/restaurants';
+import { ALL_RESTAURANTS, getRestaurant } from '../lib/restaurants';
+import { NOTES_ENABLED, useNotes } from '../lib/notes';
 import { CATEGORIES, CATEGORY_MAP } from '../lib/categories';
-import { formatPrice } from '../lib/format';
+import { formatPrice, formatRelative } from '../lib/format';
 import { pickOne } from '../lib/random';
 import { haptic } from '../lib/feedback';
 import { Avatar, EmptyState, SectionTitle } from '../components/ui/misc';
+import { Stars } from '../components/ui/Stars';
 import { RestaurantCover } from '../components/restaurant/RestaurantCover';
 import { PendingBadge, RestaurantTile } from '../components/restaurant/RestaurantCard';
 import { NameSheet } from '../components/NameGate';
@@ -39,6 +41,8 @@ export default function HomePage() {
     [seed],
   );
   const pending = list.filter((r) => r.pending);
+  const { notes } = useNotes();
+  const latest = notes.filter((n) => getRestaurant(n.restaurant_id)).slice(0, 3);
   const byCategory = (c: CategoryKey) => list.filter((r) => r.categories.includes(c));
   // Carruseles de las categorías con más sitios.
   const featured = CATEGORIES.map((c) => ({ c, items: byCategory(c.key) }))
@@ -137,6 +141,28 @@ export default function HomePage() {
           </AnimatePresence>
         )}
       </section>
+
+      {/* Últimos comentarios del grupo */}
+      {NOTES_ENABLED && latest.length > 0 && (
+        <section className="mt-8">
+          <SectionTitle emoji="💬">Lo último del grupo</SectionTitle>
+          <div className="space-y-2">
+            {latest.map((n) => (
+              <Link key={n.id} to={`/restaurantes/${n.restaurant_id}`} className="flex gap-3 rounded-2xl border border-line bg-coal p-3.5 active:scale-[0.98] active:bg-smoke">
+                <Avatar name={n.author} size={36} />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm">
+                    <b>{n.author}</b> <span className="text-mute">en</span> <b className="text-flame-300">{getRestaurant(n.restaurant_id)!.name}</b>
+                  </p>
+                  {n.rating !== null && <Stars value={n.rating} size={12} />}
+                  {n.body && <p className="mt-0.5 line-clamp-2 text-[15px] text-soft">{n.body}</p>}
+                  <p className="mt-1 text-xs text-mute first-letter:uppercase">{formatRelative(n.created_at)}</p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Pendientes */}
       {pending.length > 0 && (

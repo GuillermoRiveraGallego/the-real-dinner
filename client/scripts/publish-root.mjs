@@ -13,7 +13,7 @@ const root = path.resolve(here, '..', '..');
 const manifestPath = path.join(root, '.pages-manifest.json');
 
 // Entradas de la raíz que el build jamás debe sobrescribir.
-const PROTECTED = new Set(['client', 'server', 'node_modules', '.git', '.gitignore', 'package.json', 'package-lock.json', 'README.md', 'render.yaml', '.pages-manifest.json']);
+const PROTECTED = new Set(['client', 'server', 'supabase', 'node_modules', '.git', '.gitignore', 'package.json', 'package-lock.json', 'README.md', 'render.yaml', '.pages-manifest.json']);
 
 if (!existsSync(path.join(dist, 'index.html'))) {
   console.error('✗ No existe client/dist/index.html. Ejecuta antes el build del cliente.');

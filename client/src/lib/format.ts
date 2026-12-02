@@ -1,4 +1,17 @@
-export const formatPrice = (p: number | null) => (p === null ? null : `${Number.isInteger(p) ? p : p.toFixed(2)} €`);
+const rtf = new Intl.RelativeTimeFormat('es-ES', { numeric: 'auto' });
+
+/** "hoy", "ayer", "hace 3 días", "hace 2 semanas"… */
+export function formatRelative(iso: string | Date, now = new Date()): string {
+  const d = new Date(iso);
+  const startOf = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const days = Math.round((startOf(d) - startOf(now)) / 86_400_000);
+  if (Math.abs(days) < 7) return rtf.format(days, 'day');
+  if (Math.abs(days) < 35) return rtf.format(Math.round(days / 7), 'week');
+  if (Math.abs(days) < 365) return rtf.format(Math.round(days / 30), 'month');
+  return rtf.format(Math.round(days / 365), 'year');
+}
+
+export const formatPrice =(p: number | null) => (p === null ? null : `${Number.isInteger(p) ? p : p.toFixed(2)} €`);
 
 export function initials(name: string) {
   return (

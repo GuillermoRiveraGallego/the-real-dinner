@@ -10,6 +10,7 @@ import { SORT_OPTIONS, matchesCategories, matchesSearch, sortRestaurants, type S
 import { CATEGORY_MAP } from '../lib/categories';
 import { ALL_RESTAURANTS } from '../lib/restaurants';
 import { storage } from '../lib/storage';
+import { NOTES_ENABLED, useNotes } from '../lib/notes';
 import { haptic } from '../lib/feedback';
 import type { CategoryKey } from '../types';
 
@@ -17,10 +18,12 @@ export default function RestaurantsPage() {
   const [params, setParams] = useSearchParams();
   const [q, setQ] = useState('');
   const [onlyPending, setOnlyPending] = useState(false);
+  const sortOptions = SORT_OPTIONS.filter((o) => o.key !== 'rating' || NOTES_ENABLED);
   const [sort, setSortState] = useState<SortKey>(() => {
     const saved = storage.get<string>('dc:sort', 'name');
-    return SORT_OPTIONS.some((o) => o.key === saved) ? (saved as SortKey) : 'name';
+    return sortOptions.some((o) => o.key === saved) ? (saved as SortKey) : 'name';
   });
+  const { summary } = useNotes();
 
   const cats = useMemo(
     () => (params.get('cat') ?? '').split(',').filter((c): c is CategoryKey => !!c && c in CATEGORY_MAP),
@@ -35,8 +38,9 @@ export default function RestaurantsPage() {
 
   const filtered = useMemo(() => {
     const list = ALL_RESTAURANTS.filter((r) => matchesSearch(r, q) && matchesCategories(r, cats) && (!onlyPending || r.pending));
-    return sortRestaurants(list, sort);
-  }, [q, cats, onlyPending, sort]);
+    const ratings = new Map([...summary].map(([id, s]) => [id, s.avg]));
+    return sortRestaurants(list, sort, ratings);
+  }, [q, cats, onlyPending, sort, summary]);
 
   return (
     <div className="px-4 pt-[calc(env(safe-area-inset-top)+1rem)]">
@@ -71,7 +75,7 @@ export default function RestaurantsPage() {
       {/* Orden */}
       <div className="no-scrollbar -mx-4 mt-1 flex items-center gap-2 overflow-x-auto px-4 pb-1">
         <ArrowDownUp className="size-4 shrink-0 text-mute" />
-        {SORT_OPTIONS.map((o) => (
+        {sortOptions.map((o) => (
           <Chip key={o.key} size="sm" active={sort === o.key} onClick={() => setSort(o.key)} className={sort === o.key ? '' : 'bg-transparent'}>
             {o.label}
           </Chip>

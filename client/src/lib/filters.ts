@@ -1,10 +1,11 @@
 import type { CategoryKey, Restaurant } from '../types';
 
-export type SortKey = 'name' | 'price';
+export type SortKey = 'name' | 'price' | 'rating';
 
 export const SORT_OPTIONS: Array<{ key: SortKey; label: string }> = [
   { key: 'name', label: 'Nombre' },
   { key: 'price', label: 'Precio' },
+  { key: 'rating', label: 'Valoración' },
 ];
 
 export function normalize(s: string) {
@@ -26,10 +27,22 @@ export function matchesCategories(r: Restaurant, cats: CategoryKey[]) {
   return cats.length === 0 || r.categories.some((c) => cats.includes(c));
 }
 
-export function sortRestaurants(list: Restaurant[], key: SortKey): Restaurant[] {
+/** `ratings`: media de cada restaurante (solo para ordenar por valoración). */
+export function sortRestaurants(list: Restaurant[], key: SortKey, ratings?: ReadonlyMap<string, number | null>): Restaurant[] {
   const byName = (a: Restaurant, b: Restaurant) => a.name.localeCompare(b.name, 'es');
   const sorted = list.slice();
   if (key === 'name') return sorted.sort(byName);
+  if (key === 'rating') {
+    // Mejor valorados primero; sin valoraciones, al final.
+    return sorted.sort((a, b) => {
+      const ra = ratings?.get(a.id) ?? null;
+      const rb = ratings?.get(b.id) ?? null;
+      if (ra === null && rb === null) return byName(a, b);
+      if (ra === null) return 1;
+      if (rb === null) return -1;
+      return rb - ra || byName(a, b);
+    });
+  }
   // Precio ascendente; los que no tienen precio, al final.
   return sorted.sort((a, b) => {
     if (a.pricePerPerson === null && b.pricePerPerson === null) return byName(a, b);
