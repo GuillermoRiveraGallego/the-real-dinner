@@ -32,7 +32,7 @@ the-real-dinner/
 │   ├── src/middleware/    Validación, saneado de entradas, errores
 │   ├── src/seed/          Restaurantes iniciales
 │   └── test/              Tests de integración de la API (MongoDB en memoria)
-├── .github/workflows/     Despliegue del cliente en GitHub Pages
+├── index.html, assets/…   Build publicado del frontend (lo genera `npm run deploy`, no editar)
 └── render.yaml            Blueprint opcional para desplegar la API en Render
 ```
 
@@ -87,6 +87,7 @@ En el primer arranque con la base de datos vacía se insertan los restaurantes i
 | `npm test` | Tests del azar (cliente) y de la API (servidor) |
 | `npm run typecheck` | Comprobación de tipos de ambos paquetes |
 | `npm run build` | Compila servidor y cliente |
+| `npm run deploy` | Compila el frontend y lo publica en la raíz del repo para GitHub Pages |
 | `npm run icons -w client` | Regenera los iconos PWA desde el SVG |
 
 ### Probar en el móvil
@@ -112,11 +113,26 @@ GitHub Pages solo sirve ficheros estáticos, así que el despliegue tiene dos pa
 
 > En el plan gratuito de Render el servicio se duerme tras un rato sin uso; la primera petición puede tardar ~30 s.
 
-### 2. Frontend (GitHub Pages)
+### 2. Frontend (GitHub Pages, sin GitHub Actions)
 
-1. En GitHub: *Settings → Pages → Source: **GitHub Actions***.
-2. *Settings → Secrets and variables → Actions → Variables → New repository variable*: `VITE_API_URL = https://<tu-api>` (sin `/api` ni barra final).
-3. Cada push a `main` ejecuta `.github/workflows/deploy.yml`: instala, pasa los tests, compila con base `/the-real-dinner/` y publica `client/dist`. También se puede lanzar a mano desde *Actions → Deploy to GitHub Pages → Run workflow*. Tras cambiar `VITE_API_URL` hay que volver a lanzarlo.
+GitHub Pages está configurado como **Deploy from a branch → `main` → `/ (root)`**: sirve tal cual los ficheros de la raíz de `main`. Por eso el frontend compilado (`index.html`, `404.html`, `assets/`, `sw.js`, `manifest.webmanifest`, iconos, `.nojekyll`) se versiona en la raíz junto al código fuente.
+
+1. Indica la URL de la API en `client/.env.production` (no es un secreto: acaba dentro del JavaScript público):
+   ```
+   VITE_API_URL=https://<tu-api>
+   ```
+2. Compila y publica en la raíz:
+   ```bash
+   npm run deploy
+   ```
+   Compila `client/` con base `/the-real-dinner/` y copia `client/dist/` a la raíz. Solo sustituye lo que publicó la vez anterior (lo apunta en `.pages-manifest.json`), nunca el código fuente.
+3. Sube los cambios:
+   ```bash
+   git add -A && git commit -m "deploy: frontend" && git push
+   ```
+   GitHub Pages publica el commit en 1–2 minutos.
+
+No edites los ficheros compilados de la raíz a mano: se regeneran en cada `npm run deploy`.
 
 Detalles de GitHub Pages:
 

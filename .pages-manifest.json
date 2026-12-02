@@ -1,0 +1,15 @@
+[
+  ".nojekyll",
+  "404.html",
+  "apple-touch-icon.png",
+  "assets",
+  "favicon.svg",
+  "index.html",
+  "logo.svg",
+  "manifest.webmanifest",
+  "maskable-512.png",
+  "pwa-192.png",
+  "pwa-512.png",
+  "sw.js",
+  "workbox-8553a241.js"
+]
