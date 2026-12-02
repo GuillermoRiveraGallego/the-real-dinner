@@ -30,14 +30,29 @@ describe('seed', () => {
     expect(await seedRestaurants()).toBe(SEED_RESTAURANTS.length);
     expect(await seedRestaurants()).toBe(0);
     const res = await request(app).get('/api/restaurants').expect(200);
-    expect(res.body).toHaveLength(5);
+    expect(res.body).toHaveLength(SEED_RESTAURANTS.length);
     for (const r of res.body) {
       expect(r.address).toBe('');
       expect(r.pricePerPerson).toBeNull();
       expect(r.avgRating).toBeNull();
       expect(r.pending).toBe(true);
     }
-    expect(res.body.find((r: any) => r.name === 'Dalay').neighborhood).toBe('Valdespartera');
+    const dalay = res.body.find((r: any) => r.name === 'Dalay');
+    expect(dalay.neighborhood).toBe('Valdespartera');
+    expect(dalay.categories).toEqual(['hamburguesas', 'bocadillos']);
+    expect(res.body.find((r: any) => r.name === 'Grosso Napoletano').categories).toEqual(['pizzas']);
+  });
+
+  it('re-sembrar añade categorías que falten sin pisar lo editado', async () => {
+    await seedRestaurants();
+    const list = (await request(app).get('/api/restaurants')).body;
+    const dalay = list.find((r: any) => r.name === 'Dalay');
+    // Alguien lo edita desde la app: le quita "bocadillos", añade "tapas" y pone precio.
+    await request(app).patch(`/api/restaurants/${dalay.id}`).send({ categories: ['tapas'], pricePerPerson: 12 }).expect(200);
+    expect(await seedRestaurants()).toBe(0);
+    const after = (await request(app).get(`/api/restaurants/${dalay.id}`)).body;
+    expect(after.categories).toEqual(['tapas', 'hamburguesas', 'bocadillos']);
+    expect(after.pricePerPerson).toBe(12);
   });
 });
 

@@ -71,7 +71,13 @@ npm run dev
 
 No necesitas instalar MongoDB: por defecto `MONGODB_URI=memory` levanta un MongoDB local con `mongodb-memory-server` que guarda los datos en `server/.data/` (la primera vez descarga el binario). Para usar tu propio MongoDB, copia `server/.env.example` a `server/.env` y cambia `MONGODB_URI`.
 
-En el primer arranque con la base de datos vacía se insertan los restaurantes iniciales (Goiko, La Amiga (Lyn), Suspiros de Maxi, Dalay en Valdespartera y Zizpizape). Solo llevan los datos conocidos con certeza; dirección, precio, fotos y enlaces quedan **pendientes de completar** desde la app (la ficha avisa de qué falta). `npm run seed` vuelve a insertar los que falten sin tocar los existentes.
+En el primer arranque con la base de datos vacía se insertan los restaurantes iniciales (`server/src/seed/seed.ts`):
+
+- 🍔 **Hamburguesas:** Goiko, Nola, Freddies, Mai Tai, Dalay (Valdespartera; también bocadillos)
+- 🥖 **Bocadillos:** Nomada, Viña de Tito, Cebrian, Dalay
+- 🍕 **Pizzas:** Grosso Napoletano, La Mafia, Pizzeria Bruno
+- Sin categoría aún: La Amiga (Lyn), Suspiros de Maxi, Zizpizape
+ Solo llevan los datos conocidos con certeza; dirección, precio, fotos y enlaces quedan **pendientes de completar** desde la app (la ficha avisa de qué falta). `npm run seed` inserta los que falten y añade a los existentes las categorías del seed que no tengan; no toca nombres, precios, direcciones, notas ni valoraciones.
 
 ### Scripts
 
