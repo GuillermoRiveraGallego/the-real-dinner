@@ -39,7 +39,10 @@
     color: #fff;
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
-    overflow-x: hidden;
+    /* `clip` (no `hidden`) evita el scroll horizontal accidental SIN convertir html/body en
+       contenedores de scroll. Con `hidden` + `overscroll-behavior: none` en el body, Chrome
+       (Android) bloqueaba por completo el scroll táctil de la página. */
+    overflow-x: clip;
     scrollbar-width: none;
   }
   body {
@@ -47,8 +50,7 @@
     min-height: 100dvh;
     background: var(--color-ink);
     font-family: var(--font-sans);
-    overflow-x: hidden;
-    overscroll-behavior-y: none;
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
   }
   /* Grano sutil para dar textura al fondo. */
