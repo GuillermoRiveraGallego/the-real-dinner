@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
 import { Check } from 'lucide-react';
-import { useRestaurants, useVisits } from '../../api/hooks';
 import { useDraw } from '../../context/DrawContext';
-import { applyDrawFilters, finalCandidates, recentRestaurantIds } from '../../lib/filters';
+import { applyDrawFilters, finalCandidates } from '../../lib/filters';
+import { ALL_RESTAURANTS } from '../../lib/restaurants';
 import { haptic } from '../../lib/feedback';
 import { CategoryChips } from '../restaurant/CategoryChips';
 import { RestaurantCover } from '../restaurant/RestaurantCover';
@@ -12,29 +12,12 @@ import { formatPrice } from '../../lib/format';
 
 /** Candidatos del sorteo según los filtros compartidos. */
 export function useCandidates() {
-  const restaurants = useRestaurants();
-  const visits = useVisits();
   const { filters } = useDraw();
-  const candidates = useMemo(() => finalCandidates(restaurants.data ?? [], filters, visits.data ?? []), [restaurants.data, filters, visits.data]);
-  return {
-    candidates,
-    all: restaurants.data ?? [],
-    isPending: restaurants.isPending || visits.isPending,
-    error: restaurants.error ?? visits.error,
-    refetch: () => {
-      void restaurants.refetch();
-      void visits.refetch();
-    },
-  };
+  const candidates = useMemo(() => finalCandidates(ALL_RESTAURANTS, filters), [filters]);
+  return { candidates, all: ALL_RESTAURANTS };
 }
 
 const BUDGETS: Array<number | null> = [null, 10, 15, 20, 30, 40];
-const RECENT = [
-  { n: 0, label: 'No excluir' },
-  { n: 1, label: 'El último' },
-  { n: 2, label: 'Últimos 2' },
-  { n: 3, label: 'Últimos 3' },
-];
 
 function Block({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -47,14 +30,8 @@ function Block({ title, children }: { title: string; children: React.ReactNode }
 
 export function DrawSettings({ showParticipants = true }: { showParticipants?: boolean }) {
   const { filters, setFilters, participants, setParticipants } = useDraw();
-  const restaurants = useRestaurants();
-  const visits = useVisits();
-  const all = restaurants.data ?? [];
-  const prefiltered = applyDrawFilters(all, filters, visits.data ?? []);
-  const final = finalCandidates(all, filters, visits.data ?? []);
-  const recentNames = recentRestaurantIds(visits.data ?? [], filters.excludeRecent)
-    .map((id) => all.find((r) => r.id === id)?.name)
-    .filter(Boolean);
+  const prefiltered = applyDrawFilters(ALL_RESTAURANTS, filters);
+  const final = finalCandidates(ALL_RESTAURANTS, filters);
 
   const toggleExcluded = (id: string) => {
     haptic('tick');
@@ -87,21 +64,10 @@ export function DrawSettings({ showParticipants = true }: { showParticipants?: b
         )}
       </Block>
 
-      <Block title="Excluir los últimos visitados">
-        <div className="flex flex-wrap gap-2">
-          {RECENT.map((o) => (
-            <Chip key={o.n} size="sm" active={filters.excludeRecent === o.n} onClick={() => setFilters((f) => ({ ...f, excludeRecent: o.n }))}>
-              {o.label}
-            </Chip>
-          ))}
-        </div>
-        {recentNames.length > 0 && <p className="mt-2 text-xs text-mute">Fuera: {recentNames.join(', ')}</p>}
-      </Block>
-
       {showParticipants && (
         <Block title="¿Quiénes cenáis hoy?">
           <FriendPicker value={participants} onChange={setParticipants} />
-          <p className="mt-2 text-xs text-mute">Se usarán como asistentes al confirmar la cena.</p>
+          <p className="mt-2 text-xs text-mute">Se sugerirán como votantes en el modo Swipe.</p>
         </Block>
       )}
 

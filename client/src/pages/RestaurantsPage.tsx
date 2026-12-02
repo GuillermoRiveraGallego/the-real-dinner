@@ -1,27 +1,26 @@
 import { useMemo, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowDownUp, Plus, Search, X } from 'lucide-react';
-import { useRestaurants } from '../api/hooks';
+import { ArrowDownUp, Search, X } from 'lucide-react';
 import { CategoryChips } from '../components/restaurant/CategoryChips';
 import { RestaurantCard } from '../components/restaurant/RestaurantCard';
-import { RestaurantFormSheet } from '../components/restaurant/RestaurantFormSheet';
-import { Chip, EmptyState, ErrorState, Skeleton } from '../components/ui/misc';
+import { Chip, EmptyState } from '../components/ui/misc';
 import { Button } from '../components/ui/Button';
 import { SORT_OPTIONS, matchesCategories, matchesSearch, sortRestaurants, type SortKey } from '../lib/filters';
 import { CATEGORY_MAP } from '../lib/categories';
+import { ALL_RESTAURANTS } from '../lib/restaurants';
 import { storage } from '../lib/storage';
 import { haptic } from '../lib/feedback';
 import type { CategoryKey } from '../types';
 
 export default function RestaurantsPage() {
-  const restaurants = useRestaurants();
   const [params, setParams] = useSearchParams();
-  const navigate = useNavigate();
   const [q, setQ] = useState('');
   const [onlyPending, setOnlyPending] = useState(false);
-  const [sort, setSortState] = useState<SortKey>(() => storage.get('dc:sort', 'rating'));
-  const [formOpen, setFormOpen] = useState(false);
+  const [sort, setSortState] = useState<SortKey>(() => {
+    const saved = storage.get<string>('dc:sort', 'name');
+    return SORT_OPTIONS.some((o) => o.key === saved) ? (saved as SortKey) : 'name';
+  });
 
   const cats = useMemo(
     () => (params.get('cat') ?? '').split(',').filter((c): c is CategoryKey => !!c && c in CATEGORY_MAP),
@@ -32,24 +31,18 @@ export default function RestaurantsPage() {
     storage.set('dc:sort', s);
     setSortState(s);
   };
+  const hasPending = ALL_RESTAURANTS.some((r) => r.pending);
 
   const filtered = useMemo(() => {
-    const list = (restaurants.data ?? []).filter((r) => matchesSearch(r, q) && matchesCategories(r, cats) && (!onlyPending || r.pending));
+    const list = ALL_RESTAURANTS.filter((r) => matchesSearch(r, q) && matchesCategories(r, cats) && (!onlyPending || r.pending));
     return sortRestaurants(list, sort);
-  }, [restaurants.data, q, cats, onlyPending, sort]);
-
-  const anyFilter = q || cats.length || onlyPending;
+  }, [q, cats, onlyPending, sort]);
 
   return (
     <div className="px-4 pt-[calc(env(safe-area-inset-top)+1rem)]">
-      <header className="flex items-end justify-between">
-        <div>
-          <p className="text-sm font-semibold text-mute">El catálogo del grupo</p>
-          <h1 className="font-display text-4xl font-extrabold tracking-tight">Restaurantes</h1>
-        </div>
-        <Button size="md" icon={<Plus className="size-5" />} onClick={() => setFormOpen(true)} aria-label="Añadir restaurante">
-          Añadir
-        </Button>
+      <header>
+        <p className="text-sm font-semibold text-mute">El catálogo del grupo</p>
+        <h1 className="font-display text-4xl font-extrabold tracking-tight">Restaurantes</h1>
       </header>
 
       {/* Buscador */}
@@ -83,45 +76,37 @@ export default function RestaurantsPage() {
             {o.label}
           </Chip>
         ))}
-        <span className="mx-1 h-5 w-px shrink-0 bg-line" />
-        <Chip size="sm" emoji="✨" active={onlyPending} onClick={() => setOnlyPending((v) => !v)}>
-          Por probar
-        </Chip>
+        {hasPending && (
+          <>
+            <span className="mx-1 h-5 w-px shrink-0 bg-line" />
+            <Chip size="sm" emoji="✨" active={onlyPending} onClick={() => setOnlyPending((v) => !v)}>
+              Por probar
+            </Chip>
+          </>
+        )}
       </div>
 
       <div className="mt-4">
-        {restaurants.isPending ? (
-          <div className="space-y-3">
-            {Array.from({ length: 5 }, (_, i) => (
-              <Skeleton key={i} className="h-[112px] w-full" />
-            ))}
-          </div>
-        ) : restaurants.isError ? (
-          <ErrorState error={restaurants.error} onRetry={() => restaurants.refetch()} />
-        ) : filtered.length === 0 ? (
-          anyFilter ? (
-            <EmptyState
-              emoji="🔍"
-              title="Nada por aquí"
-              text="Ningún sitio cumple esos filtros."
-              action={
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => {
-                    haptic('tap');
-                    setQ('');
-                    setCats([]);
-                    setOnlyPending(false);
-                  }}
-                >
-                  Quitar filtros
-                </Button>
-              }
-            />
-          ) : (
-            <EmptyState emoji="🍽️" title="El catálogo está vacío" text="Añadid vuestro primer restaurante." action={<Button onClick={() => setFormOpen(true)}>Añadir restaurante</Button>} />
-          )
+        {filtered.length === 0 ? (
+          <EmptyState
+            emoji="🔍"
+            title="Nada por aquí"
+            text="Ningún sitio cumple esos filtros."
+            action={
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  haptic('tap');
+                  setQ('');
+                  setCats([]);
+                  setOnlyPending(false);
+                }}
+              >
+                Quitar filtros
+              </Button>
+            }
+          />
         ) : (
           <>
             <p className="mb-2 text-xs font-semibold text-mute">
@@ -137,8 +122,6 @@ export default function RestaurantsPage() {
           </>
         )}
       </div>
-
-      <RestaurantFormSheet open={formOpen} onClose={() => setFormOpen(false)} onSaved={(r) => navigate(`/restaurantes/${r.id}`)} />
     </div>
   );
 }

@@ -6,7 +6,6 @@ import { DrawSettings, useCandidates } from '../../components/games/DrawSettings
 import { WinnerOverlay } from '../../components/games/WinnerOverlay';
 import { RestaurantCover } from '../../components/restaurant/RestaurantCover';
 import { Button } from '../../components/ui/Button';
-import { ErrorState, Skeleton } from '../../components/ui/misc';
 import { Sheet } from '../../components/ui/Sheet';
 import { choose, createTournament, currentMatch, matchProgress, roundName, totalMatches, type Tournament } from '../../lib/tournament';
 import { CATEGORY_MAP } from '../../lib/categories';
@@ -15,7 +14,7 @@ import { haptic, sounds } from '../../lib/feedback';
 import type { Restaurant } from '../../types';
 
 export default function EliminationPage() {
-  const { candidates, isPending, error, refetch } = useCandidates();
+  const { candidates } = useCandidates();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [pool, setPool] = useState<Restaurant[]>([]);
   const [history, setHistory] = useState<Tournament[]>([]);
@@ -64,19 +63,13 @@ export default function EliminationPage() {
             <p className="mt-2 font-display text-2xl leading-tight font-extrabold">Duelos a muerte</p>
             <p className="mt-1 text-[15px] text-white/85">Dos restaurantes cara a cara. El grupo elige uno y el otro, fuera. Así hasta coronar al campeón de la noche.</p>
           </div>
-          {isPending ? (
-            <Skeleton className="mt-4 h-24" />
-          ) : error ? (
-            <div className="mt-4"><ErrorState error={error} onRetry={refetch} /></div>
-          ) : (
-            <button onClick={() => setSettingsOpen(true)} className="mt-4 flex w-full items-center gap-3 rounded-2xl border border-line bg-coal p-4 text-left active:bg-smoke">
+          <button onClick={() => setSettingsOpen(true)} className="mt-4 flex w-full items-center gap-3 rounded-2xl border border-line bg-coal p-4 text-left active:bg-smoke">
               <SlidersHorizontal className="size-5 text-flame" />
               <span className="flex-1">
                 <span className="block font-bold">{candidates.length} aspirantes</span>
                 <span className="block text-sm text-mute">{candidates.length >= 2 ? `${totalMatches(candidates.length)} duelos en total · toca para filtrar` : 'Toca para ajustar los filtros'}</span>
               </span>
             </button>
-          )}
         </div>
         <div className="px-4 pt-4 pb-[calc(env(safe-area-inset-bottom)+1rem)]">
           <Button block size="xl" disabled={candidates.length < 2} onClick={start} icon={<Swords className="size-6" />}>
@@ -210,7 +203,7 @@ function DuelCard({ r, side, state, onPick, disabled }: { r: Restaurant; side: '
       <div className="absolute inset-x-0 bottom-0 p-4">
         <h2 className="font-display text-[30px] leading-none font-extrabold tracking-tight">{r.name}</h2>
         <p className="mt-1 truncate text-sm font-semibold text-white/75">
-          {[r.categories.map((c) => `${CATEGORY_MAP[c]?.emoji} ${CATEGORY_MAP[c]?.label}`).join(' '), formatPrice(r.pricePerPerson), r.avgRating !== null ? `★ ${r.avgRating.toFixed(1)}` : null]
+          {[r.categories.map((c) => `${CATEGORY_MAP[c]?.emoji} ${CATEGORY_MAP[c]?.label}`).join(' '), formatPrice(r.pricePerPerson), r.neighborhood]
             .filter(Boolean)
             .join(' · ') || 'Toca para salvarlo'}
         </p>

@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
-import { useFriends, useRegisterFriend } from '../api/hooks';
 import { useUser } from '../context/UserContext';
 import { Button } from './ui/Button';
 import { Avatar, inputClass } from './ui/misc';
@@ -9,20 +8,16 @@ import { Sheet } from './ui/Sheet';
 import { haptic } from '../lib/feedback';
 
 function NamePicker({ onDone, compact }: { onDone?: () => void; compact?: boolean }) {
-  const { name, setName, recentNames } = useUser();
-  const friends = useFriends();
-  const register = useRegisterFriend();
+  const { name, setName, knownNames } = useUser();
   const [draft, setDraft] = useState('');
 
-  const known = [...new Set([...recentNames, ...(friends.data?.map((f) => f.name) ?? [])])].filter((n) => n !== name);
+  const known = knownNames.filter((n) => n !== name);
 
   const choose = (n: string) => {
     const clean = n.trim();
     if (!clean) return;
     haptic('success');
     setName(clean);
-    // Registrar el nombre es "best effort": si no hay red, se guarda igualmente en el dispositivo.
-    register.mutate(clean);
     onDone?.();
   };
 
@@ -61,7 +56,7 @@ function NamePicker({ onDone, compact }: { onDone?: () => void; compact?: boolea
           <Button type="submit" size="lg" disabled={!draft.trim()} aria-label="Continuar" icon={<ArrowRight className="size-5" />} />
         </div>
         <p className="mt-3 text-xs leading-relaxed text-mute">
-          Sin cuentas ni contraseñas: tu nombre solo se guarda en este móvil y sirve para firmar valoraciones. Cualquiera del grupo puede usar cualquier nombre.
+          Sin cuentas ni contraseñas: tu nombre solo se guarda en este móvil.
         </p>
       </form>
     </div>

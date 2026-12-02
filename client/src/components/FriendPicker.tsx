@@ -1,17 +1,15 @@
 import { useMemo, useState } from 'react';
 import { Plus } from 'lucide-react';
-import { useFriends } from '../api/hooks';
 import { useUser } from '../context/UserContext';
 import { Avatar, Chip, inputClass } from './ui/misc';
 
-/** Selección múltiple de amigos (nombres usados antes) + añadir nombres nuevos. */
+/** Selección múltiple de amigos (nombres usados antes en este móvil) + añadir nombres nuevos. */
 export function FriendPicker({ value, onChange, placeholder = 'Añadir nombre…' }: { value: string[]; onChange: (v: string[]) => void; placeholder?: string }) {
-  const friends = useFriends();
-  const { name: me, recentNames } = useUser();
+  const { name: me, knownNames, rememberNames } = useUser();
   const [draft, setDraft] = useState('');
 
   const options = useMemo(() => {
-    const all = [...(me ? [me] : []), ...value, ...(friends.data?.map((f) => f.name) ?? []), ...recentNames];
+    const all = [...(me ? [me] : []), ...value, ...knownNames];
     const seen = new Set<string>();
     return all.filter((n) => {
       const k = n.trim().toLowerCase();
@@ -19,13 +17,16 @@ export function FriendPicker({ value, onChange, placeholder = 'Añadir nombre…
       seen.add(k);
       return true;
     });
-  }, [friends.data, me, value, recentNames]);
+  }, [me, value, knownNames]);
 
   const has = (n: string) => value.some((v) => v.toLowerCase() === n.toLowerCase());
   const toggle = (n: string) => onChange(has(n) ? value.filter((v) => v.toLowerCase() !== n.toLowerCase()) : [...value, n]);
   const add = () => {
     const n = draft.trim().slice(0, 40);
-    if (n && !has(n)) onChange([...value, n]);
+    if (n && !has(n)) {
+      onChange([...value, n]);
+      rememberNames([n]);
+    }
     setDraft('');
   };
 

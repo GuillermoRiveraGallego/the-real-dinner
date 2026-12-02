@@ -3,9 +3,8 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
-const API_TARGET = process.env.VITE_API_PROXY ?? 'http://localhost:4000';
 // GitHub Pages sirve la app en https://<usuario>.github.io/the-real-dinner/
-// Usa VITE_BASE=/ para servirla en la raíz de un dominio (p. ej. desde Express).
+// Usa VITE_BASE=/ para servirla en la raíz de un dominio.
 const BASE = process.env.VITE_BASE ?? '/the-real-dinner/';
 
 export default defineConfig({
@@ -42,25 +41,14 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,jpg,jpeg,webp,woff2,webmanifest}'],
+        // Fotos de restaurantes de hasta 3 MB incluidas en client/public/restaurants/.
+        maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         navigateFallback: `${BASE}index.html`,
-        navigateFallbackDenylist: [/\/api\//],
         cleanupOutdatedCaches: true,
         runtimeCaching: [
           {
-            // Lecturas de la API: red primero, caché como respaldo sin conexión.
-            // Las escrituras (POST/PUT/PATCH/DELETE) nunca se cachean ni se encolan.
-            urlPattern: ({ url, request }) => url.pathname.includes('/api/') && request.method === 'GET',
-            handler: 'NetworkFirst',
-            options: {
-              cacheName: 'api',
-              networkTimeoutSeconds: 6,
-              expiration: { maxEntries: 120, maxAgeSeconds: 60 * 60 * 24 * 14 },
-              cacheableResponse: { statuses: [200] },
-            },
-          },
-          {
-            urlPattern: ({ request, url }) => request.destination === 'image' && url.origin !== self.location.origin && !url.pathname.includes('/api/'),
+            urlPattern: ({ request, url }) => request.destination === 'image' && url.origin !== self.location.origin,
             handler: 'CacheFirst',
             options: {
               cacheName: 'images',
@@ -72,16 +60,8 @@ export default defineConfig({
       },
     }),
   ],
-  server: {
-    host: true,
-    port: 5173,
-    proxy: { '/api': { target: API_TARGET, changeOrigin: true } },
-  },
-  preview: {
-    host: true,
-    port: 4173,
-    proxy: { '/api': { target: API_TARGET, changeOrigin: true } },
-  },
+  server: { host: true, port: 5173 },
+  preview: { host: true, port: 4173 },
   build: {
     target: 'es2020',
     chunkSizeWarningLimit: 800,

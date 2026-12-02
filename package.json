@@ -2,29 +2,22 @@
   "name": "donde-cenamos",
   "private": true,
   "version": "1.0.0",
-  "description": "¿Dónde cenamos? — PWA para decidir dónde cenar en Zaragoza",
+  "description": "¿Dónde cenamos? — PWA (solo frontend) para decidir dónde cenar en Zaragoza",
   "workspaces": [
-    "server",
     "client"
   ],
   "scripts": {
-    "dev": "concurrently -n api,web -c yellow,magenta \"npm run dev -w server\" \"npm run dev -w client\"",
-    "build": "npm run build -w server && npm run build -w client",
-    "start": "npm run start -w server",
-    "seed": "npm run seed -w server",
-    "test": "npm run test -w client && npm run test -w server",
-    "typecheck": "npm run typecheck -w server && npm run typecheck -w client",
-    "build:pages": "npm run build -w client",
-    "deploy": "npm run build:pages && node client/scripts/publish-root.mjs"
-  },
-  "devDependencies": {
-    "concurrently": "^9.2.5"
+    "dev": "npm run dev -w client",
+    "build": "npm run build -w client",
+    "test": "npm run test -w client",
+    "typecheck": "npm run typecheck -w client",
+    "preview": "npm run preview -w client",
+    "deploy": "npm run build -w client && node client/scripts/publish-root.mjs"
   },
   "engines": {
     "node": ">=20"
   },
   "allowScripts": {
-    "esbuild@0.28.2": true,
-    "mongodb-memory-server@11.4.0": true
+    "esbuild@0.28.2": true
   }
 }

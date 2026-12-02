@@ -1,19 +1,18 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, ChevronRight, Dices, RotateCw } from 'lucide-react';
-import { useRestaurants, useVisits } from '../api/hooks';
+import { ArrowRight, Dices, RotateCw } from 'lucide-react';
 import { useUser } from '../context/UserContext';
+import { ALL_RESTAURANTS } from '../lib/restaurants';
 import { CATEGORIES, CATEGORY_MAP } from '../lib/categories';
-import { formatRelative, formatPrice } from '../lib/format';
+import { formatPrice } from '../lib/format';
 import { pickOne } from '../lib/random';
-import { recentRestaurantIds } from '../lib/filters';
 import { haptic } from '../lib/feedback';
-import { Avatar, EmptyState, ErrorState, SectionTitle, Skeleton, Stars } from '../components/ui/misc';
+import { Avatar, EmptyState, SectionTitle } from '../components/ui/misc';
 import { RestaurantCover } from '../components/restaurant/RestaurantCover';
 import { PendingBadge, RestaurantTile } from '../components/restaurant/RestaurantCard';
 import { NameSheet } from '../components/NameGate';
-import type { Restaurant } from '../types';
+import type { CategoryKey, Restaurant } from '../types';
 
 function greeting() {
   const h = new Date().getHours();
@@ -28,30 +27,24 @@ const TAGLINES = ['El hambre no espera.', 'Hoy no vale decir «me da igual».', 
 export default function HomePage() {
   const { name } = useUser();
   const [nameOpen, setNameOpen] = useState(false);
-  const restaurants = useRestaurants();
-  const visits = useVisits();
   const navigate = useNavigate();
   const [seed, setSeed] = useState(0);
   const tagline = useMemo(() => pickOne(TAGLINES), []);
 
-  const list = restaurants.data ?? [];
-
-  // Recomendación: aleatoria, evitando el último sitio visitado cuando hay alternativas.
-  const recommended = useMemo<Restaurant | null>(() => {
-    if (!list.length) return null;
-    const recent = recentRestaurantIds(visits.data ?? [], 1);
-    const pool = list.filter((r) => !recent.includes(r.id));
-    return pickOne(pool.length ? pool : list);
+  const list = ALL_RESTAURANTS;
+  // Recomendación aleatoria (cambia con «Otro»).
+  const recommended = useMemo<Restaurant | null>(
+    () => (list.length ? pickOne(list) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [list, seed, visits.data]);
-
-  const lastVisit = visits.data?.[0];
-  const lastRestaurant = lastVisit ? list.find((r) => r.id === lastVisit.restaurant) : undefined;
-  const topRated = list
-    .filter((r) => r.avgRating !== null)
-    .sort((a, b) => b.avgRating! - a.avgRating! || b.reviewCount - a.reviewCount)
-    .slice(0, 8);
+    [seed],
+  );
   const pending = list.filter((r) => r.pending);
+  const byCategory = (c: CategoryKey) => list.filter((r) => r.categories.includes(c));
+  // Carruseles de las categorías con más sitios.
+  const featured = CATEGORIES.map((c) => ({ c, items: byCategory(c.key) }))
+    .filter((x) => x.items.length >= 2)
+    .sort((a, b) => b.items.length - a.items.length)
+    .slice(0, 3);
 
   return (
     <div className="px-4 pt-[calc(env(safe-area-inset-top)+1rem)]">
@@ -71,7 +64,7 @@ export default function HomePage() {
 
       {/* Hero */}
       <section className="relative mt-6 overflow-hidden rounded-[2rem] bg-gradient-to-br from-flame via-flame-600 to-[#c42d0a] p-6 pb-5 shadow-[0_30px_60px_-20px_rgba(255,92,26,0.6)]">
-        <div className="pointer-events-none absolute -top-10 -right-8 text-[150px] leading-none opacity-20 rotate-12 select-none">🍽️</div>
+        <div className="pointer-events-none absolute -top-10 -right-8 rotate-12 text-[150px] leading-none opacity-20 select-none">🍽️</div>
         <p className="text-sm font-bold tracking-wide text-ink/70 uppercase">{tagline}</p>
         <h1 className="mt-2 font-display text-[42px] leading-[0.92] font-extrabold tracking-tight text-ink">
           ¿Dónde
@@ -116,12 +109,8 @@ export default function HomePage() {
         >
           Hoy te recomendamos
         </SectionTitle>
-        {restaurants.isPending ? (
-          <Skeleton className="h-56 w-full" />
-        ) : restaurants.isError ? (
-          <ErrorState error={restaurants.error} onRetry={() => restaurants.refetch()} />
-        ) : !recommended ? (
-          <EmptyState emoji="🍽️" title="Aún no hay restaurantes" text="Añade vuestros sitios favoritos para empezar." action={<Link to="/restaurantes" className="rounded-full bg-flame px-5 py-3 font-bold text-ink">Añadir</Link>} />
+        {!recommended ? (
+          <EmptyState emoji="🍽️" title="Aún no hay restaurantes" text="Añádelos en src/data/restaurants.ts." />
         ) : (
           <AnimatePresence mode="wait">
             <motion.div key={recommended.id + seed} initial={{ opacity: 0, rotateX: -30, y: 20 }} animate={{ opacity: 1, rotateX: 0, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ type: 'spring', stiffness: 300, damping: 26 }}>
@@ -136,13 +125,8 @@ export default function HomePage() {
                     <h3 className="truncate font-display text-2xl font-extrabold tracking-tight">{recommended.name}</h3>
                     <p className="mt-0.5 truncate text-sm text-mute">
                       {[recommended.categories.map((c) => CATEGORY_MAP[c]?.label).join(', '), recommended.neighborhood, formatPrice(recommended.pricePerPerson)].filter(Boolean).join(' · ') ||
-                        'Datos por completar'}
+                        'Toca para ver más'}
                     </p>
-                    {recommended.avgRating !== null && (
-                      <div className="mt-1 flex items-center gap-1.5 text-sm">
-                        <Stars value={recommended.avgRating} /> <span className="font-bold">{recommended.avgRating.toFixed(1)}</span>
-                      </div>
-                    )}
                   </div>
                   <span className="relative grid size-11 shrink-0 place-items-center rounded-full bg-white/[0.07]">
                     <ArrowRight className="size-5" />
@@ -154,76 +138,45 @@ export default function HomePage() {
         )}
       </section>
 
-      {/* Última visita */}
-      <section className="mt-8">
-        <SectionTitle emoji="🕰️">La última vez</SectionTitle>
-        {visits.isPending ? (
-          <Skeleton className="h-20 w-full" />
-        ) : visits.isError ? (
-          <ErrorState error={visits.error} onRetry={() => visits.refetch()} />
-        ) : !lastVisit ? (
-          <div className="rounded-[var(--radius-card)] border border-dashed border-white/12 p-5 text-center text-sm text-mute">
-            Todavía no hay cenas registradas. ¡La primera es la que más ilusión hace!
-          </div>
-        ) : (
-          <Link to={lastRestaurant ? `/restaurantes/${lastRestaurant.id}` : '/historial'} className="flex items-center gap-3.5 rounded-[var(--radius-card)] border border-line bg-coal p-3 active:scale-[0.98]">
-            {lastRestaurant ? (
-              <RestaurantCover restaurant={lastRestaurant} className="size-16 shrink-0" emojiSize="text-3xl" rounded="rounded-2xl" />
-            ) : (
-              <div className="grid size-16 shrink-0 place-items-center rounded-2xl bg-smoke text-3xl">🍽️</div>
-            )}
-            <div className="min-w-0 flex-1">
-              <p className="truncate font-display text-lg font-extrabold">{lastVisit.restaurantName}</p>
-              <p className="text-sm text-mute first-letter:uppercase">
-                {formatRelative(lastVisit.date)}
-                {lastVisit.attendees.length > 0 && ` · ${lastVisit.attendees.length} comensales`}
-              </p>
-            </div>
-            <ChevronRight className="size-5 text-mute" />
-          </Link>
-        )}
-      </section>
-
-      {/* Mejor valorados */}
-      {topRated.length > 0 && (
+      {/* Pendientes */}
+      {pending.length > 0 && (
         <section className="mt-8">
-          <SectionTitle emoji="⭐" action={<Link to="/ranking" className="text-sm font-bold text-flame">Ranking</Link>}>
-            Los mejor valorados
-          </SectionTitle>
+          <SectionTitle emoji="✨">Pendientes de probar</SectionTitle>
           <div className="no-scrollbar -mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto overscroll-x-contain px-4 pb-2">
-            {topRated.map((r, i) => (
-              <RestaurantTile key={r.id} r={r} badge={i < 3 ? <span className="text-2xl drop-shadow">{['🥇', '🥈', '🥉'][i]}</span> : undefined} />
+            {pending.map((r) => (
+              <RestaurantTile key={r.id} r={r} />
             ))}
           </div>
         </section>
       )}
 
-      {/* Pendientes */}
-      {restaurants.isPending ? (
-        <div className="mt-8 flex gap-3 overflow-hidden">
-          {[0, 1, 2].map((i) => (
-            <Skeleton key={i} className="aspect-[4/5] w-40 shrink-0" />
-          ))}
-        </div>
-      ) : (
-        pending.length > 0 && (
-          <section className="mt-8">
-            <SectionTitle emoji="✨">Pendientes de probar</SectionTitle>
-            <div className="no-scrollbar -mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto overscroll-x-contain px-4 pb-2">
-              {pending.map((r) => (
-                <RestaurantTile key={r.id} r={r} />
-              ))}
-            </div>
-          </section>
-        )
-      )}
+      {/* Carruseles por categoría */}
+      {featured.map(({ c, items }) => (
+        <section key={c.key} className="mt-8">
+          <SectionTitle
+            emoji={c.emoji}
+            action={
+              <Link to={`/restaurantes?cat=${c.key}`} className="text-sm font-bold text-flame">
+                Ver todos
+              </Link>
+            }
+          >
+            {c.label}
+          </SectionTitle>
+          <div className="no-scrollbar -mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto overscroll-x-contain px-4 pb-2">
+            {items.map((r) => (
+              <RestaurantTile key={r.id} r={r} />
+            ))}
+          </div>
+        </section>
+      ))}
 
       {/* Categorías */}
       <section className="mt-8">
         <SectionTitle emoji="😋">¿Qué te apetece?</SectionTitle>
         <div className="grid grid-cols-3 gap-2.5">
           {CATEGORIES.map((c, i) => {
-            const count = list.filter((r) => r.categories.includes(c.key)).length;
+            const count = byCategory(c.key).length;
             return (
               <motion.div key={c.key} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: i * 0.03 }}>
                 <Link
@@ -234,7 +187,9 @@ export default function HomePage() {
                   <span className="text-[34px] leading-none drop-shadow-lg">{c.emoji}</span>
                   <span>
                     <span className="block font-display text-[15px] leading-tight font-extrabold">{c.label}</span>
-                    <span className="text-[11px] font-semibold text-white/70">{count} {count === 1 ? 'sitio' : 'sitios'}</span>
+                    <span className="text-[11px] font-semibold text-white/70">
+                      {count} {count === 1 ? 'sitio' : 'sitios'}
+                    </span>
                   </span>
                 </Link>
               </motion.div>

@@ -1,14 +1,12 @@
 import { NavLink, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { History, House, Trophy, UtensilsCrossed, Dices } from 'lucide-react';
+import { House, UtensilsCrossed, Dices } from 'lucide-react';
 import { haptic } from '../../lib/feedback';
 
 const ITEMS = [
   { to: '/', label: 'Inicio', icon: House },
-  { to: '/restaurantes', label: 'Sitios', icon: UtensilsCrossed },
   { to: '/decidir', label: 'Decidir', icon: Dices, center: true },
-  { to: '/ranking', label: 'Ranking', icon: Trophy },
-  { to: '/historial', label: 'Historial', icon: History },
+  { to: '/restaurantes', label: 'Restaurantes', icon: UtensilsCrossed },
 ];
 
 export function BottomNav() {

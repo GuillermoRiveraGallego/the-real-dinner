@@ -2,7 +2,7 @@ import { useEffect, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { CalendarCheck, Info, RotateCcw, X } from 'lucide-react';
+import { Info, RotateCcw, X } from 'lucide-react';
 import type { DecisionMethod, Restaurant } from '../../types';
 import { RestaurantCover } from '../restaurant/RestaurantCover';
 import { Button } from '../ui/Button';
@@ -11,7 +11,6 @@ import { haptic, sounds } from '../../lib/feedback';
 import { whatsappShareUrl } from '../../lib/share';
 import { METHODS, CATEGORY_MAP } from '../../lib/categories';
 import { formatPrice } from '../../lib/format';
-import { useDraw } from '../../context/DrawContext';
 
 function WhatsAppIcon() {
   return (
@@ -21,7 +20,7 @@ function WhatsAppIcon() {
   );
 }
 
-/** Pantalla de celebración con el restaurante ganador. Confirmar abre el registro de cena (no se registra solo). */
+/** Pantalla de celebración con el restaurante ganador. */
 export function WinnerOverlay({
   restaurant,
   method,
@@ -37,8 +36,6 @@ export function WinnerOverlay({
   title?: string;
   extra?: ReactNode;
 }) {
-  const { confirmVisit } = useDraw();
-
   useEffect(() => {
     if (!restaurant) return;
     celebrate();
@@ -82,32 +79,21 @@ export function WinnerOverlay({
             </div>
 
             <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45, type: 'spring', stiffness: 260, damping: 24 }} className="space-y-2.5">
-              <Button
-                block
-                size="xl"
-                icon={<CalendarCheck className="size-6" />}
-                onClick={() => {
-                  confirmVisit({ restaurant, method });
-                  onClose();
-                }}
+              <a
+                href={whatsappShareUrl(restaurant, METHODS[method].label)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex h-16 w-full items-center justify-center gap-3 rounded-3xl bg-[#25D366] text-lg font-bold text-ink shadow-[0_10px_30px_-10px_rgba(37,211,102,0.7)] active:scale-[0.97]"
               >
-                ¡Vamos! Confirmar cena
-              </Button>
-              <div className="grid grid-cols-3 gap-2">
-                <Button variant="secondary" size="lg" icon={<RotateCcw className="size-5" />} onClick={onAgain} className="px-2 text-sm">
+                <WhatsAppIcon /> Mandarlo al grupo
+              </a>
+              <div className="grid grid-cols-2 gap-2">
+                <Button variant="secondary" size="lg" icon={<RotateCcw className="size-5" />} onClick={onAgain}>
                   Repetir
                 </Button>
-                <Link to={`/restaurantes/${restaurant.id}`} onClick={onClose} className="flex h-14 items-center justify-center gap-2 rounded-2xl border border-line bg-smoke px-2 text-sm font-bold active:scale-95">
-                  <Info className="size-5" /> Ver
+                <Link to={`/restaurantes/${restaurant.id}`} onClick={onClose} className="flex h-14 items-center justify-center gap-2 rounded-2xl border border-line bg-smoke px-2 font-bold active:scale-95">
+                  <Info className="size-5" /> Ver sitio
                 </Link>
-                <a
-                  href={whatsappShareUrl(restaurant, METHODS[method].label)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex h-14 items-center justify-center gap-2 rounded-2xl bg-[#25D366] px-2 text-sm font-bold text-ink active:scale-95"
-                >
-                  <WhatsAppIcon /> Enviar
-                </a>
               </div>
             </motion.div>
           </div>

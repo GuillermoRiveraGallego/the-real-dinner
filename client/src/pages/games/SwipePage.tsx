@@ -7,10 +7,10 @@ import { DrawSettings, useCandidates } from '../../components/games/DrawSettings
 import { WinnerOverlay } from '../../components/games/WinnerOverlay';
 import { RestaurantCover } from '../../components/restaurant/RestaurantCover';
 import { Button } from '../../components/ui/Button';
-import { Avatar, EmptyState, ErrorState, Skeleton, inputClass } from '../../components/ui/misc';
+import { Avatar, EmptyState, inputClass } from '../../components/ui/misc';
 import { Sheet } from '../../components/ui/Sheet';
 import { useDraw } from '../../context/DrawContext';
-import { useFriends } from '../../api/hooks';
+import { useUser } from '../../context/UserContext';
 import { computeMatches, matchWheelCandidates, type Votes } from '../../lib/swipe';
 import { CATEGORY_MAP } from '../../lib/categories';
 import { formatPrice } from '../../lib/format';
@@ -23,9 +23,9 @@ type Stage = 'setup' | 'handoff' | 'voting' | 'results';
 
 export default function SwipePage() {
   const navigate = useNavigate();
-  const { candidates, isPending, error, refetch } = useCandidates();
+  const { candidates } = useCandidates();
   const { participants, setParticipants } = useDraw();
-  const friends = useFriends();
+  const { knownNames, rememberNames } = useUser();
 
   const [stage, setStage] = useState<Stage>('setup');
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -40,9 +40,9 @@ export default function SwipePage() {
 
   const voters = Object.keys(votes);
   const suggestions = useMemo(() => {
-    const names = [...participants, ...(friends.data?.map((f) => f.name) ?? [])];
+    const names = [...participants, ...knownNames];
     return [...new Set(names)].filter((n) => !voters.some((v) => v.toLowerCase() === n.toLowerCase())).slice(0, 10);
-  }, [participants, friends.data, voters]);
+  }, [participants, knownNames, voters]);
 
   const start = () => {
     setDeck(candidates);
@@ -56,6 +56,7 @@ export default function SwipePage() {
     if (voters.some((v) => v.toLowerCase() === clean.toLowerCase())) return;
     haptic('tap');
     setVoter(clean);
+    rememberNames([clean]);
     setVoterDraft('');
     // Cada votante ve los restaurantes en un orden distinto (evita sesgo por posición).
     setDeck((d) => shuffle(d));
@@ -119,19 +120,13 @@ export default function SwipePage() {
               <li>💘 Al final vemos en qué coincidís.</li>
             </ol>
           </div>
-          {isPending ? (
-            <Skeleton className="mt-4 h-24" />
-          ) : error ? (
-            <div className="mt-4"><ErrorState error={error} onRetry={refetch} /></div>
-          ) : (
-            <button onClick={() => setSettingsOpen(true)} className="mt-4 flex w-full items-center gap-3 rounded-2xl border border-line bg-coal p-4 text-left active:bg-smoke">
+          <button onClick={() => setSettingsOpen(true)} className="mt-4 flex w-full items-center gap-3 rounded-2xl border border-line bg-coal p-4 text-left active:bg-smoke">
               <SlidersHorizontal className="size-5 text-flame" />
               <span className="flex-1">
                 <span className="block font-bold">{candidates.length} restaurantes en juego</span>
                 <span className="block text-sm text-mute">Toca para filtrar por comida, precio…</span>
               </span>
             </button>
-          )}
         </div>
         <div className="px-4 pt-4 pb-[calc(env(safe-area-inset-bottom)+1rem)]">
           <Button block size="xl" disabled={candidates.length < 2} onClick={start}>
@@ -373,7 +368,6 @@ function SwipeCard({ r, depth, onVote }: { r: Restaurant; depth: number; onVote:
               </span>
             ))}
             {r.pricePerPerson !== null && <span className="rounded-full bg-white/15 px-2.5 py-1 text-sm font-semibold backdrop-blur">{formatPrice(r.pricePerPerson)}</span>}
-            {r.avgRating !== null && <span className="rounded-full bg-white/15 px-2.5 py-1 text-sm font-semibold text-sun backdrop-blur">★ {r.avgRating.toFixed(1)}</span>}
             {r.neighborhood && <span className="rounded-full bg-white/15 px-2.5 py-1 text-sm font-semibold backdrop-blur">📍 {r.neighborhood}</span>}
           </div>
         </div>

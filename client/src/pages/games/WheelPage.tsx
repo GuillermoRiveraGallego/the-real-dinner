@@ -8,7 +8,7 @@ import { WinnerOverlay } from '../../components/games/WinnerOverlay';
 import { DrawSettings, useCandidates } from '../../components/games/DrawSettings';
 import { Sheet } from '../../components/ui/Sheet';
 import { Button } from '../../components/ui/Button';
-import { EmptyState, ErrorState, Skeleton } from '../../components/ui/misc';
+import { EmptyState } from '../../components/ui/misc';
 import { useDraw } from '../../context/DrawContext';
 import { indexAtRotation, planSpin, WHEEL_EASE } from '../../lib/wheel';
 import { haptic, sounds, unlockAudio } from '../../lib/feedback';
@@ -18,7 +18,7 @@ export default function WheelPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const { participants } = useDraw();
-  const { candidates: filtered, all, isPending, error, refetch } = useCandidates();
+  const { candidates: filtered, all } = useCandidates();
 
   // Modo "ruleta de coincidencias" (viene del Swipe): candidatos fijados.
   const presetIds = (location.state as { candidateIds?: string[] } | null)?.candidateIds;
@@ -115,11 +115,7 @@ export default function WheelPage() {
       )}
 
       <div className="flex flex-1 flex-col items-center justify-center px-4 py-4">
-        {isPending ? (
-          <Skeleton className="aspect-square w-[min(86vw,400px)] rounded-full" />
-        ) : error ? (
-          <ErrorState error={error} onRetry={refetch} />
-        ) : n < 2 && !spinning ? (
+        {n < 2 && !spinning ? (
           <EmptyState
             emoji="🎡"
             title={n === 1 ? 'Solo queda uno…' : 'No hay restaurantes en juego'}

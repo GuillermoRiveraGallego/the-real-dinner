@@ -1,43 +1,23 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { UserProvider, useUser } from './context/UserContext';
 import { ToastProvider } from './context/ToastContext';
-import { DrawProvider, useDraw } from './context/DrawContext';
+import { DrawProvider } from './context/DrawContext';
 import { BottomNav } from './components/layout/BottomNav';
-import { OfflineBanner, UpdatePrompt } from './components/layout/PwaStatus';
+import { UpdatePrompt } from './components/layout/PwaStatus';
 import { NameGate } from './components/NameGate';
-import { VisitSheet } from './components/visit/VisitSheet';
 import { Skeleton } from './components/ui/misc';
 import HomePage from './pages/HomePage';
 import RestaurantsPage from './pages/RestaurantsPage';
 import DecidePage from './pages/DecidePage';
 
 const RestaurantDetailPage = lazy(() => import('./pages/RestaurantDetailPage'));
-const RankingPage = lazy(() => import('./pages/RankingPage'));
-const HistoryPage = lazy(() => import('./pages/HistoryPage'));
 const WheelPage = lazy(() => import('./pages/games/WheelPage'));
 const FingersPage = lazy(() => import('./pages/games/FingersPage'));
 const SwipePage = lazy(() => import('./pages/games/SwipePage'));
 const EliminationPage = lazy(() => import('./pages/games/EliminationPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
-
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: 20_000,
-      retry: 1,
-      // Intenta la red aunque el navegador diga "offline": el service worker responde con la caché.
-      networkMode: 'offlineFirst',
-    },
-    mutations: {
-      // Las escrituras nunca se quedan "en pausa" fingiendo estar pendientes: fallan y se avisa.
-      networkMode: 'always',
-      retry: 0,
-    },
-  },
-});
 
 function PageFallback() {
   return (
@@ -75,8 +55,6 @@ function AnimatedRoutes() {
             <Route path="/decidir/dedos" element={<FingersPage />} />
             <Route path="/decidir/tinder" element={<SwipePage />} />
             <Route path="/decidir/eliminacion" element={<EliminationPage />} />
-            <Route path="/ranking" element={<RankingPage />} />
-            <Route path="/historial" element={<HistoryPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Suspense>
@@ -88,13 +66,11 @@ function AnimatedRoutes() {
 function Shell() {
   const { name } = useUser();
   const { pathname } = useLocation();
-  const { pendingVisit, closeVisit, participants } = useDraw();
   // Los juegos ocupan toda la pantalla: sin barra inferior.
   const immersive = pathname.startsWith('/decidir/');
 
   return (
     <>
-      <OfflineBanner />
       <UpdatePrompt />
       {!name ? (
         <NameGate />
@@ -104,15 +80,6 @@ function Shell() {
             <AnimatedRoutes />
           </div>
           {!immersive && <BottomNav />}
-          <VisitSheet
-            open={!!pendingVisit}
-            onClose={closeVisit}
-            draft={
-              pendingVisit
-                ? { restaurantId: pendingVisit.restaurant.id, method: pendingVisit.method, decidedBy: pendingVisit.decidedBy, attendees: participants }
-                : undefined
-            }
-          />
         </>
       )}
     </>
@@ -121,8 +88,7 @@ function Shell() {
 
 export default function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion="user">
         <UserProvider>
           <ToastProvider>
             <DrawProvider>
@@ -132,7 +98,6 @@ export default function App() {
             </DrawProvider>
           </ToastProvider>
         </UserProvider>
-      </MotionConfig>
-    </QueryClientProvider>
+    </MotionConfig>
   );
 }

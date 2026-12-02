@@ -23,12 +23,9 @@ export const CATEGORIES: CategoryMeta[] = [
 
 export const CATEGORY_MAP = Object.fromEntries(CATEGORIES.map((c) => [c.key, c])) as Record<CategoryKey, CategoryMeta>;
 
-export const categoryEmoji = (keys: CategoryKey[]) => (keys[0] ? CATEGORY_MAP[keys[0]]?.emoji : '🍽️') ?? '🍽️';
-
 export const METHODS: Record<DecisionMethod, { label: string; emoji: string }> = {
   ruleta: { label: 'Ruleta', emoji: '🎡' },
   dedos: { label: 'Dedos', emoji: '☝️' },
   tinder: { label: 'Swipe', emoji: '💘' },
   eliminacion: { label: 'Eliminación', emoji: '⚔️' },
-  otro: { label: 'A dedo', emoji: '🤷' },
 };
