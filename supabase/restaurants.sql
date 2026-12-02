@@ -18,6 +18,8 @@ create table if not exists private.settings (
   value text not null
 );
 revoke all on private.settings from public, anon, authenticated;
+-- Capa extra: sin políticas, nadie puede leerla por la API (las funciones del código sí, como propietarias).
+alter table private.settings enable row level security;
 
 -- ---------------------------------------------------------------------------
 -- Restaurantes
