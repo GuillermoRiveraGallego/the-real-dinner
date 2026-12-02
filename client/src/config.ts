@@ -13,5 +13,5 @@
  *
  * Si se dejan vacías, la app funciona igual pero sin comentarios ni valoraciones.
  */
-export const SUPABASE_URL = '';
-export const SUPABASE_KEY = '';
+export const SUPABASE_URL = 'https://nywlympnaibqqphnqaaj.supabase.co';
+export const SUPABASE_KEY = 'sb_publishable_vixuTej4PNOsllI6gtpImw_00KIlVdb';
