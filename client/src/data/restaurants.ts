@@ -1,39 +1,15 @@
 /**
  * ============================================================================
- *  🍽️  LISTA DE RESTAURANTES — edita este archivo para añadir, quitar o cambiar
+ *  🍽️  Lista de RESPALDO de restaurantes
  * ============================================================================
  *
- * Cada restaurante es un bloque { ... }. Solo `name` y `categories` son obligatorios;
- * el resto puedes dejarlo fuera y la app lo mostrará como «por completar».
+ * Los restaurantes ya se crean, editan y borran DESDE LA APP (con el código del grupo)
+ * y se guardan en Supabase (tabla restaurants). Cambiar este archivo NO cambia la app.
  *
- *   name            Nombre tal cual quieres verlo.
- *   categories      Una o varias de:
- *                     'hamburguesas' | 'bocadillos' | 'pizzas' | 'tapas' | 'mexicanos'
- *                     'asiaticos' | 'carne' | 'kebab' | 'variada'
- *   neighborhood    Barrio o zona (p. ej. 'Delicias').
- *   address         Dirección (p. ej. 'Calle Mayor 1').
- *   price           Precio aproximado por persona en euros (p. ej. 15).
- *   mapsUrl         Enlace de Google Maps (https://maps.app.goo.gl/...).
- *                   Si no lo pones, el botón buscará el nombre en Maps.
- *   image           Foto: una URL https://... o un archivo dentro de client/public/restaurants/
- *                   escrito como 'restaurants/goiko.jpg'.
- *   pending         true si aún no lo habéis probado.
- *   notes           Cualquier nota: qué pedir, si hay que reservar…
- *
- * Ejemplo completo:
- *   {
- *     name: 'La Tasca de Pepe',
- *     categories: ['tapas', 'carne'],
- *     neighborhood: 'Centro',
- *     address: 'Calle Mayor 1',
- *     price: 18,
- *     mapsUrl: 'https://maps.app.goo.gl/xxxxx',
- *     image: 'restaurants/tasca-pepe.jpg',
- *     pending: true,
- *     notes: 'Pedid las bravas.',
- *   },
- *
- * Después de editar: `npm run deploy` y subir los cambios (ver README).
+ * Esta lista solo se usa:
+ *   - la primera vez que se abre la app, mientras llegan los datos de Supabase;
+ *   - si Supabase no está configurado (client/src/config.ts vacío).
+ * Coincide con los restaurantes iniciales de supabase/restaurants.sql.
  */
 import type { RestaurantEntry } from '../types';
 

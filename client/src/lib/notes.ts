@@ -3,7 +3,7 @@
  * Se usa directamente la API REST de Supabase (PostgREST) con fetch: sin dependencias extra.
  */
 import { useSyncExternalStore } from 'react';
-import { SUPABASE_KEY, SUPABASE_URL } from '../config';
+import { insert, select, SUPABASE_ENABLED } from './supabase';
 
 export interface Note {
   id: string;
@@ -21,7 +21,7 @@ export interface NoteDraft {
   rating: number | null;
 }
 
-export const NOTES_ENABLED = !!(SUPABASE_URL && SUPABASE_KEY);
+export const NOTES_ENABLED = SUPABASE_ENABLED;
 
 export const LIMITS = { author: 40, body: 500 };
 
@@ -77,51 +77,14 @@ export function summarize(notes: readonly Note[]): Map<string, RatingSummary> {
   return out;
 }
 
-// ---------- API REST de Supabase ----------
-
-function headers(extra: Record<string, string> = {}): Record<string, string> {
-  const h: Record<string, string> = { apikey: SUPABASE_KEY, ...extra };
-  // Las claves "anon" antiguas son JWT y van también como Bearer; las "sb_publishable_" no.
-  if (SUPABASE_KEY.startsWith('eyJ')) h.Authorization = `Bearer ${SUPABASE_KEY}`;
-  return h;
-}
-
-const endpoint = () => `${SUPABASE_URL.replace(/\/+$/, '')}/rest/v1/notes`;
-
-async function request<T>(url: string, init: RequestInit): Promise<T> {
-  let res: Response;
-  try {
-    res = await fetch(url, init);
-  } catch {
-    throw new Error(init.method === 'POST' ? 'Sin conexión: el comentario NO se ha guardado.' : 'No se pudieron cargar los comentarios (¿sin conexión?).');
-  }
-  if (!res.ok) {
-    let detail = '';
-    try {
-      const body = (await res.json()) as { message?: string };
-      detail = body.message ?? '';
-    } catch {
-      /* sin cuerpo JSON */
-    }
-    throw new Error(`Supabase respondió ${res.status}${detail ? `: ${detail}` : ''}`);
-  }
-  return (await res.json()) as T;
-}
+// ---------- API ----------
 
 export function fetchNotes(): Promise<Note[]> {
-  return request<Note[]>(`${endpoint()}?select=id,restaurant_id,author,body,rating,created_at&order=created_at.desc&limit=2000`, {
-    method: 'GET',
-    headers: headers(),
-  });
+  return select<Note[]>('notes', 'select=id,restaurant_id,author,body,rating,created_at&order=created_at.desc&limit=2000');
 }
 
 export async function insertNote(draft: NoteDraft): Promise<Note> {
-  if (typeof navigator !== 'undefined' && navigator.onLine === false) throw new Error('Sin conexión: el comentario NO se ha guardado.');
-  const rows = await request<Note[]>(endpoint(), {
-    method: 'POST',
-    headers: headers({ 'Content-Type': 'application/json', Prefer: 'return=representation' }),
-    body: JSON.stringify(cleanDraft(draft)),
-  });
+  const rows = await insert<Note[]>('notes', cleanDraft(draft), 'Sin conexión: el comentario NO se ha guardado.');
   return rows[0];
 }
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { RESTAURANTS } from '../data/restaurants';
-import { ALL_RESTAURANTS, normalizeRestaurants, slugify } from './restaurants';
+import { fromRow, normalizeRestaurants, slugify, toPayload, validateRestaurantDraft, type RestaurantDraft } from './restaurants';
 import { CATEGORY_MAP } from './categories';
 import { applyDrawFilters, DEFAULT_DRAW_FILTERS, finalCandidates, sortRestaurants } from './filters';
 
@@ -46,8 +46,65 @@ describe('normalización', () => {
     expect(r.image).toBe(`${import.meta.env.BASE_URL}restaurants/x.jpg`);
   });
 
-  it('ALL_RESTAURANTS contiene todo el archivo', () => {
-    expect(ALL_RESTAURANTS).toHaveLength(RESTAURANTS.length);
+  it('el archivo de respaldo se normaliza entero', () => {
+    expect(normalizeRestaurants(RESTAURANTS)).toHaveLength(RESTAURANTS.length);
+  });
+
+  it('los ids del archivo coinciden con los del SQL de Supabase', () => {
+    expect(normalizeRestaurants(RESTAURANTS).map((r) => r.id).sort()).toEqual(
+      ['cebrian', 'dalay', 'freddies', 'goiko', 'grosso-napoletano', 'la-amiga-lyn', 'la-mafia', 'mai-tai', 'nola', 'nomada', 'pizzeria-bruno', 'suspiros-de-maxi', 'vina-de-tito', 'zizpizape'],
+    );
+  });
+});
+
+describe('restaurantes en Supabase', () => {
+  it('convierte filas de la tabla', () => {
+    const r = fromRow({ id: 'dalay', name: 'Dalay', categories: ['hamburguesas', 'sushi'], neighborhood: 'Valdespartera', address: null, price: '12.50', maps_url: '', pending: null, notes: null });
+    expect(r).toEqual({
+      id: 'dalay',
+      name: 'Dalay',
+      image: '',
+      categories: ['hamburguesas'],
+      neighborhood: 'Valdespartera',
+      address: '',
+      pricePerPerson: 12.5,
+      mapsUrl: '',
+      pending: false,
+      notes: '',
+    });
+    expect(fromRow({ id: 'x', name: 'X', categories: null, neighborhood: '', address: '', price: null, maps_url: null, pending: true, notes: '' }).pricePerPerson).toBeNull();
+  });
+
+  const draft: RestaurantDraft = { name: 'Nuevo', categories: ['tapas'], neighborhood: '', address: '', pricePerPerson: null, mapsUrl: '', pending: true, notes: '' };
+  const existing = normalizeRestaurants([{ name: 'Goiko', categories: [] }]);
+
+  it('valida el formulario', () => {
+    expect(validateRestaurantDraft(draft, existing)).toEqual({});
+    expect(validateRestaurantDraft({ ...draft, name: '  ' }, existing).name).toMatch(/nombre/);
+    expect(validateRestaurantDraft({ ...draft, name: ' goiko ' }, existing).name).toMatch(/Ya hay/);
+    expect(validateRestaurantDraft({ ...draft, name: 'Goiko' }, existing, 'goiko')).toEqual({}); // editarse a sí mismo
+    expect(validateRestaurantDraft({ ...draft, pricePerPerson: -1 }, existing).price).toBeTruthy();
+    expect(validateRestaurantDraft({ ...draft, pricePerPerson: Number.NaN }, existing).price).toBeTruthy();
+    expect(validateRestaurantDraft({ ...draft, mapsUrl: 'http://x' }, existing).mapsUrl).toBeTruthy();
+  });
+
+  it('prepara los datos para Supabase', () => {
+    expect(toPayload({ ...draft, name: ' La Tasca ', categories: ['tapas', 'tapas'], pricePerPerson: 15, mapsUrl: ' https://maps.app.goo.gl/x ' })).toEqual({
+      name: 'La Tasca',
+      categories: ['tapas'],
+      neighborhood: '',
+      address: '',
+      price: 15,
+      maps_url: 'https://maps.app.goo.gl/x',
+      pending: true,
+      notes: '',
+    });
+  });
+
+  it('slug corto y válido para el id', () => {
+    expect(slugify('¡¡¡')).toBe('restaurante');
+    expect(slugify('x'.repeat(100))).toHaveLength(60);
+    expect(slugify('Bar Ñandú & Cía.')).toBe('bar-nandu-cia');
   });
 });
 

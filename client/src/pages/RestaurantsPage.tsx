@@ -1,14 +1,16 @@
 import { useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowDownUp, Search, X } from 'lucide-react';
+import { ArrowDownUp, Plus, Search, X } from 'lucide-react';
 import { CategoryChips } from '../components/restaurant/CategoryChips';
 import { RestaurantCard } from '../components/restaurant/RestaurantCard';
 import { Chip, EmptyState } from '../components/ui/misc';
 import { Button } from '../components/ui/Button';
 import { SORT_OPTIONS, matchesCategories, matchesSearch, sortRestaurants, type SortKey } from '../lib/filters';
 import { CATEGORY_MAP } from '../lib/categories';
-import { ALL_RESTAURANTS } from '../lib/restaurants';
+import { EDITING_ENABLED, useRestaurants } from '../lib/restaurants';
+import { RestaurantFormSheet } from '../components/restaurant/RestaurantFormSheet';
+import { useEditGate } from '../components/restaurant/EditGate';
 import { storage } from '../lib/storage';
 import { NOTES_ENABLED, useNotes } from '../lib/notes';
 import { haptic } from '../lib/feedback';
@@ -16,6 +18,10 @@ import type { CategoryKey } from '../types';
 
 export default function RestaurantsPage() {
   const [params, setParams] = useSearchParams();
+  const { restaurants } = useRestaurants();
+  const navigate = useNavigate();
+  const gate = useEditGate();
+  const [formOpen, setFormOpen] = useState(false);
   const [q, setQ] = useState('');
   const [onlyPending, setOnlyPending] = useState(false);
   const sortOptions = SORT_OPTIONS.filter((o) => o.key !== 'rating' || NOTES_ENABLED);
@@ -34,19 +40,26 @@ export default function RestaurantsPage() {
     storage.set('dc:sort', s);
     setSortState(s);
   };
-  const hasPending = ALL_RESTAURANTS.some((r) => r.pending);
+  const hasPending = restaurants.some((r) => r.pending);
 
   const filtered = useMemo(() => {
-    const list = ALL_RESTAURANTS.filter((r) => matchesSearch(r, q) && matchesCategories(r, cats) && (!onlyPending || r.pending));
+    const list = restaurants.filter((r) => matchesSearch(r, q) && matchesCategories(r, cats) && (!onlyPending || r.pending));
     const ratings = new Map([...summary].map(([id, s]) => [id, s.avg]));
     return sortRestaurants(list, sort, ratings);
-  }, [q, cats, onlyPending, sort, summary]);
+  }, [restaurants, q, cats, onlyPending, sort, summary]);
 
   return (
     <div className="px-4 pt-[calc(env(safe-area-inset-top)+1rem)]">
-      <header>
-        <p className="text-sm font-semibold text-mute">El catálogo del grupo</p>
-        <h1 className="font-display text-4xl font-extrabold tracking-tight">Restaurantes</h1>
+      <header className="flex items-end justify-between gap-3">
+        <div>
+          <p className="text-sm font-semibold text-mute">El catálogo del grupo</p>
+          <h1 className="font-display text-4xl font-extrabold tracking-tight">Restaurantes</h1>
+        </div>
+        {EDITING_ENABLED && (
+          <Button icon={<Plus className="size-5" />} onClick={() => gate.run(() => setFormOpen(true))}>
+            Añadir
+          </Button>
+        )}
       </header>
 
       {/* Buscador */}
@@ -126,6 +139,8 @@ export default function RestaurantsPage() {
           </>
         )}
       </div>
+      {gate.sheet}
+      <RestaurantFormSheet open={formOpen} onClose={() => setFormOpen(false)} onSaved={(r) => navigate(`/restaurantes/${r.id}`)} />
     </div>
   );
 }

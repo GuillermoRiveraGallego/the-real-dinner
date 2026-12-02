@@ -1,9 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, Dices, RotateCw } from 'lucide-react';
 import { useUser } from '../context/UserContext';
-import { ALL_RESTAURANTS, getRestaurant } from '../lib/restaurants';
+import { useRestaurants } from '../lib/restaurants';
 import { NOTES_ENABLED, useNotes } from '../lib/notes';
 import { CATEGORIES, CATEGORY_MAP } from '../lib/categories';
 import { formatPrice, formatRelative } from '../lib/format';
@@ -33,13 +33,19 @@ export default function HomePage() {
   const [seed, setSeed] = useState(0);
   const tagline = useMemo(() => pickOne(TAGLINES), []);
 
-  const list = ALL_RESTAURANTS;
-  // Recomendación aleatoria (cambia con «Otro»).
-  const recommended = useMemo<Restaurant | null>(
-    () => (list.length ? pickOne(list) : null),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [seed],
-  );
+  const { restaurants: list } = useRestaurants();
+  const getRestaurant = (id: string) => list.find((r) => r.id === id);
+  // Recomendación aleatoria (cambia con «Otro»). Si el elegido desaparece de la lista, se elige otro.
+  const [recId, setRecId] = useState<string | null>(null);
+  const recommended: Restaurant | null = list.find((r) => r.id === recId) ?? null;
+  useEffect(() => {
+    if (!recommended && list.length) setRecId(pickOne(list).id);
+  }, [recommended, list]);
+  const reroll = () => {
+    const others = list.filter((r) => r.id !== recId);
+    if (others.length) setRecId(pickOne(others).id);
+    setSeed((s) => s + 1);
+  };
   const pending = list.filter((r) => r.pending);
   const { notes } = useNotes();
   const latest = notes.filter((n) => getRestaurant(n.restaurant_id)).slice(0, 3);
@@ -102,7 +108,7 @@ export default function HomePage() {
               <button
                 onClick={() => {
                   haptic('tick');
-                  setSeed((s) => s + 1);
+                  reroll();
                 }}
                 className="flex items-center gap-1 text-sm font-bold text-flame active:scale-95"
               >

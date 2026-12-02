@@ -4,55 +4,42 @@ PWA para el grupo de amigos que nunca se pone de acuerdo sobre dónde cenar en Z
 
 **App:** https://guillermoriveragallego.github.io/the-real-dinner/
 
-La web es estática (GitHub Pages). Los restaurantes están en un archivo del código; los **comentarios y valoraciones** del grupo se guardan en **Supabase** (opcional), y lo demás (tu nombre, los amigos que has usado, los filtros) en el propio móvil. Funciona también sin conexión una vez abierta (los comentarios, en solo lectura).
+La web es estática (GitHub Pages). Los **restaurantes** (editables desde la app con el código del grupo) y los **comentarios y valoraciones** se guardan en **Supabase**; lo demás (tu nombre, los amigos que has usado, los filtros) en el propio móvil. Funciona también sin conexión una vez abierta (los comentarios, en solo lectura).
 
 ## Qué incluye
 
 | Sección | Qué hace |
 | --- | --- |
 | **Inicio** | Saludo, «¿Dónde cenamos hoy?», recomendación aleatoria, pendientes de probar, carruseles por categoría y accesos rápidos. |
-| **Restaurantes** | Buscador, chips de categorías (selección múltiple), orden por nombre, precio o valoración, y ficha con enlace a Google Maps y comentarios del grupo («Goiko · Nacho: no pidáis las patatas»). |
+| **Restaurantes** | Buscador, chips de categorías (selección múltiple), orden por nombre, precio o valoración, ficha con enlace a Google Maps y comentarios del grupo («Goiko · Nacho: no pidáis las patatas»). Añadir, editar y borrar con el **código del grupo**. |
 | **Decidir** | 🎡 Ruleta · ☝️ Selector de dedos multitáctil · 💘 Swipe por turnos · ⚔️ Torneo de eliminación. El ganador se puede mandar al grupo por WhatsApp. |
 
 ## ✏️ Añadir o cambiar restaurantes
 
-Todo está en **[`client/src/data/restaurants.ts`](client/src/data/restaurants.ts)**. Cada restaurante es un bloque:
+Desde la app: **Restaurantes → Añadir**, o en la ficha de un restaurante **✏️ Editar / 🗑️ Borrar**. La primera vez pide el **código del grupo** y el móvil lo recuerda.
 
-```ts
-{ name: 'Goiko', categories: ['hamburguesas'] },
-{
-  name: 'La Tasca de Pepe',
-  categories: ['tapas', 'carne'],
-  neighborhood: 'Centro',
-  address: 'Calle Mayor 1',
-  price: 18,                                   // € por persona (opcional)
-  mapsUrl: 'https://maps.app.goo.gl/xxxxx',    // opcional
-  image: 'restaurants/tasca-pepe.jpg',         // opcional
-  pending: true,                               // aún no lo hemos probado
-  notes: 'Pedid las bravas.',
-},
-```
+- Cada cambio queda en la tabla `restaurant_history` de Supabase (versión anterior y posterior, quién y cuándo), así que todo se puede deshacer, también un borrado.
+- `client/src/data/restaurants.ts` ya **no** es la lista real: solo se usa como respaldo mientras cargan los datos o si Supabase no está configurado.
 
-- Solo `name` y `categories` son obligatorios.
-- Categorías válidas: `hamburguesas`, `bocadillos`, `pizzas`, `tapas`, `mexicanos`, `asiaticos`, `carne`, `kebab`, `variada`.
-- **Fotos:** una URL `https://…` o un archivo en `client/public/restaurants/` (créala si no existe), escrito como `'restaurants/foto.jpg'`. Mejor fotos ligeras (~900 px, < 300 KB).
-- Sin foto, la app pinta una portada con el emoji de la categoría.
-
-Después de editar, publica (ver abajo). `npm test` comprueba el archivo: nombres repetidos, categorías mal escritas, enlaces sin `https://`…
-
-## 💬 Comentarios y valoraciones (Supabase)
-
-Opcional: sin configurar, la app funciona igual pero sin comentarios.
+## 🗄️ Supabase (restaurantes, comentarios y valoraciones)
 
 1. Crea un proyecto gratuito en [supabase.com](https://supabase.com) (*New project*; región Europa).
-2. *SQL Editor → New query*: pega **todo** [`supabase/schema.sql`](supabase/schema.sql) y pulsa *Run*.
-3. *Project Settings → API* (o el botón *Connect*): copia la **Project URL** y la **Publishable key** (`sb_publishable_…`, o la antigua *anon public*) en [`client/src/config.ts`](client/src/config.ts).
-4. `npm run deploy` y sube los cambios.
+2. *SQL Editor → New query*: pega y ejecuta (*Run*) **todo** [`supabase/schema.sql`](supabase/schema.sql) (comentarios) y después **todo** [`supabase/restaurants.sql`](supabase/restaurants.sql) (restaurantes, historial y restaurantes iniciales).
+3. Fija el código del grupo en otra consulta (**no lo guardes en el repositorio**):
+   ```sql
+   select private.set_edit_code('vuestro-codigo');
+   ```
+   Para cambiarlo, vuelve a ejecutar esa línea con otro código; los móviles lo volverán a pedir.
+4. *Project Settings → API* (o *Connect*): copia la **Project URL** y la **Publishable key** (`sb_publishable_…`, o la antigua *anon public*) en [`client/src/config.ts`](client/src/config.ts).
+5. `npm run deploy` y sube los cambios.
 
 Seguridad:
 
-- La clave *publishable/anon* es **pública por diseño** (va dentro de la web). Lo que se puede hacer con ella lo limitan las reglas RLS de `schema.sql`: **leer y añadir** comentarios. No se puede editar ni borrar desde la web, así que nadie puede vaciar la tabla.
+- La clave *publishable/anon* es **pública por diseño** (va dentro de la web). Lo que permite lo limitan las reglas RLS y las funciones de los `.sql`:
+  - **Comentarios:** leer y añadir. No se pueden editar ni borrar desde la web.
+  - **Restaurantes:** leer. Crear, editar y borrar solo con las funciones `save_restaurant` / `delete_restaurant`, que comprueban el código **en Supabase** (se guarda solo su hash bcrypt en un esquema privado; un código incorrecto tarda 1 s en responder para frenar intentos).
 - Para corregir o borrar un comentario: Supabase → *Table Editor* → `notes`.
+- Para recuperar un restaurante: Supabase → *Table Editor* → `restaurant_history` → copia el `before` del cambio.
 - **Nunca** pongas la *secret* / *service_role* key en el código.
 - Los nombres no están verificados (no hay cuentas): cada uno firma como quiere.
 - El plan gratuito de Supabase pausa el proyecto tras ~1 semana sin actividad; se reactiva desde el panel con un clic.
@@ -101,13 +88,14 @@ Detalles:
 ```
 the-real-dinner/
 ├── client/
-│   ├── src/data/restaurants.ts   ← la lista de restaurantes
+│   ├── src/data/restaurants.ts   Lista de respaldo (la real está en Supabase)
 │   ├── src/config.ts             ← URL y clave pública de Supabase
 │   ├── src/lib/                  Lógica pura y testeada: random, wheel, tournament, swipe, fingers, filters
 │   ├── src/components/           UI, restaurante, juegos, layout
 │   ├── src/pages/                Inicio, Restaurantes, Ficha, Decidir y pages/games/
 │   └── scripts/                  Iconos, fallback 404 y publicación en la raíz
-├── supabase/schema.sql           Tabla de comentarios + reglas de seguridad (RLS)
+├── supabase/schema.sql           Comentarios + reglas de seguridad (RLS)
+├── supabase/restaurants.sql      Restaurantes, historial y funciones con código de grupo
 └── index.html, assets/, sw.js…   Build publicado (lo genera `npm run deploy`)
 ```
 

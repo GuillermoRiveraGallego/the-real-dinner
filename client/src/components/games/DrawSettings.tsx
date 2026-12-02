@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { Check } from 'lucide-react';
 import { useDraw } from '../../context/DrawContext';
 import { applyDrawFilters, finalCandidates } from '../../lib/filters';
-import { ALL_RESTAURANTS } from '../../lib/restaurants';
+import { useRestaurants } from '../../lib/restaurants';
 import { haptic } from '../../lib/feedback';
 import { CategoryChips } from '../restaurant/CategoryChips';
 import { RestaurantCover } from '../restaurant/RestaurantCover';
@@ -13,8 +13,9 @@ import { formatPrice } from '../../lib/format';
 /** Candidatos del sorteo según los filtros compartidos. */
 export function useCandidates() {
   const { filters } = useDraw();
-  const candidates = useMemo(() => finalCandidates(ALL_RESTAURANTS, filters), [filters]);
-  return { candidates, all: ALL_RESTAURANTS };
+  const { restaurants } = useRestaurants();
+  const candidates = useMemo(() => finalCandidates(restaurants, filters), [restaurants, filters]);
+  return { candidates, all: restaurants };
 }
 
 const BUDGETS: Array<number | null> = [null, 10, 15, 20, 30, 40];
@@ -30,8 +31,9 @@ function Block({ title, children }: { title: string; children: React.ReactNode }
 
 export function DrawSettings({ showParticipants = true }: { showParticipants?: boolean }) {
   const { filters, setFilters, participants, setParticipants } = useDraw();
-  const prefiltered = applyDrawFilters(ALL_RESTAURANTS, filters);
-  const final = finalCandidates(ALL_RESTAURANTS, filters);
+  const { restaurants } = useRestaurants();
+  const prefiltered = applyDrawFilters(restaurants, filters);
+  const final = finalCandidates(restaurants, filters);
 
   const toggleExcluded = (id: string) => {
     haptic('tick');

@@ -11,7 +11,11 @@ export function formatRelative(iso: string | Date, now = new Date()): string {
   return rtf.format(Math.round(days / 365), 'year');
 }
 
-export const formatPrice =(p: number | null) => (p === null ? null : `${Number.isInteger(p) ? p : p.toFixed(2)} €`);
+const priceFmt = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0 });
+const priceFmtCents = new Intl.NumberFormat('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/** 15 → "15 €", 14.5 → "14,50 €". */
+export const formatPrice = (p: number | null) => (p === null ? null : `${(Number.isInteger(p) ? priceFmt : priceFmtCents).format(p)} €`);
 
 export function initials(name: string) {
   return (
