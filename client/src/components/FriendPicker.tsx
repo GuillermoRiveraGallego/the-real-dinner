@@ -2,14 +2,21 @@ import { useMemo, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { useUser } from '../context/UserContext';
 import { Avatar, Chip, inputClass } from './ui/misc';
+import { useMemberNames } from '../lib/members';
 
-/** Selección múltiple de amigos (nombres usados antes en este móvil) + añadir nombres nuevos. */
-export function FriendPicker({ value, onChange, placeholder = 'Añadir nombre…' }: { value: string[]; onChange: (v: string[]) => void; placeholder?: string }) {
+/**
+ * Selección múltiple de gente: primero los miembros del grupo (lista común en Supabase);
+ * se puede añadir a mano a alguien de fuera (un invitado).
+ */
+export function FriendPicker({ value, onChange, placeholder }: { value: string[]; onChange: (v: string[]) => void; placeholder?: string }) {
   const { name: me, knownNames, rememberNames } = useUser();
+  const { names: members } = useMemberNames();
   const [draft, setDraft] = useState('');
+  const hasMembers = members.length > 0;
 
   const options = useMemo(() => {
-    const all = [...(me ? [me] : []), ...value, ...knownNames];
+    // Con lista del grupo: sus miembros + los invitados ya elegidos. Sin lista: los nombres de este móvil.
+    const all = hasMembers ? [...members, ...value] : [...(me ? [me] : []), ...value, ...knownNames];
     const seen = new Set<string>();
     return all.filter((n) => {
       const k = n.trim().toLowerCase();
@@ -17,7 +24,7 @@ export function FriendPicker({ value, onChange, placeholder = 'Añadir nombre…
       seen.add(k);
       return true;
     });
-  }, [me, value, knownNames]);
+  }, [me, value, knownNames, members, hasMembers]);
 
   const has = (n: string) => value.some((v) => v.toLowerCase() === n.toLowerCase());
   const toggle = (n: string) => onChange(has(n) ? value.filter((v) => v.toLowerCase() !== n.toLowerCase()) : [...value, n]);
@@ -25,7 +32,7 @@ export function FriendPicker({ value, onChange, placeholder = 'Añadir nombre…
     const n = draft.trim().slice(0, 40);
     if (n && !has(n)) {
       onChange([...value, n]);
-      rememberNames([n]);
+      if (!hasMembers) rememberNames([n]);
     }
     setDraft('');
   };
@@ -47,7 +54,7 @@ export function FriendPicker({ value, onChange, placeholder = 'Añadir nombre…
           add();
         }}
       >
-        <input className={`${inputClass} py-2.5`} value={draft} maxLength={40} placeholder={placeholder} onChange={(e) => setDraft(e.target.value)} />
+        <input className={`${inputClass} py-2.5`} value={draft} maxLength={40} placeholder={placeholder ?? (hasMembers ? 'Añadir invitado (no es del grupo)…' : 'Añadir nombre…')} onChange={(e) => setDraft(e.target.value)} />
         <button type="submit" aria-label="Añadir" disabled={!draft.trim()} className="grid size-12 shrink-0 place-items-center rounded-2xl bg-smoke text-flame disabled:opacity-40 active:scale-90">
           <Plus className="size-5" />
         </button>

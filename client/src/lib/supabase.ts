@@ -4,13 +4,19 @@
  * y las funciones de supabase/*.sql.
  */
 import { SUPABASE_KEY, SUPABASE_URL } from '../config';
+import { storage } from './storage';
+
+/** Código del grupo guardado en este móvil (se manda en cada petición: sin él no se lee nada). */
+export const CODE_KEY = 'dc:edit-code';
+export const getSavedCode = () => storage.get<string | null>(CODE_KEY, null);
 
 export const SUPABASE_ENABLED = !!(SUPABASE_URL && SUPABASE_KEY);
 
 const base = () => `${SUPABASE_URL.replace(/\/+$/, '')}/rest/v1`;
 
 function headers(extra: Record<string, string> = {}): Record<string, string> {
-  const h: Record<string, string> = { apikey: SUPABASE_KEY, ...extra };
+  const code = getSavedCode();
+  const h: Record<string, string> = { apikey: SUPABASE_KEY, ...(code ? { 'x-group-code': code } : {}), ...extra };
   // Las claves "anon" antiguas son JWT y van también como Bearer; las "sb_publishable_" no.
   if (SUPABASE_KEY.startsWith('eyJ')) h.Authorization = `Bearer ${SUPABASE_KEY}`;
   return h;

@@ -8,7 +8,7 @@
 import { useSyncExternalStore } from 'react';
 import { RESTAURANTS } from '../data/restaurants';
 import { CATEGORY_MAP } from './categories';
-import { rpc, select, SUPABASE_ENABLED } from './supabase';
+import { CODE_KEY, getSavedCode, rpc, select, SUPABASE_ENABLED } from './supabase';
 import { storage } from './storage';
 import type { CategoryKey, Restaurant, RestaurantEntry } from '../types';
 
@@ -202,8 +202,7 @@ export function useRestaurant(id: string | undefined) {
 // ---------------------------------------------------------------------------
 // Edición protegida con el código del grupo
 // ---------------------------------------------------------------------------
-const CODE_KEY = 'dc:edit-code';
-export const getSavedCode = () => storage.get<string | null>(CODE_KEY, null);
+export { getSavedCode };
 export const forgetCode = () => storage.remove(CODE_KEY);
 
 /** Comprueba el código en Supabase y, si es correcto, lo recuerda en este móvil. */
@@ -211,6 +210,17 @@ export async function unlockEditing(code: string): Promise<boolean> {
   const ok = await rpc<boolean>('verify_edit_code', { p_code: code.trim() }, 'Sin conexión: no se puede comprobar el código.');
   if (ok) storage.set(CODE_KEY, code.trim());
   return ok;
+}
+
+/** ¿Sigue valiendo el código guardado? null si no se puede comprobar (sin conexión). */
+export async function checkSavedCode(): Promise<boolean | null> {
+  const code = getSavedCode();
+  if (!code) return false;
+  try {
+    return await rpc<boolean>('verify_edit_code', { p_code: code }, 'offline');
+  } catch {
+    return null;
+  }
 }
 
 function requireCode(): string {

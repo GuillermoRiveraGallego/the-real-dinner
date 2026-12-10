@@ -27,7 +27,7 @@ Desde la app: **Restaurantes → Añadir**, o en la ficha de un restaurante **�
 ## 🗄️ Supabase (restaurantes, comentarios y valoraciones)
 
 1. Crea un proyecto gratuito en [supabase.com](https://supabase.com) (*New project*; región Europa).
-2. *SQL Editor → New query*: pega y ejecuta (*Run*) **todo** [`supabase/schema.sql`](supabase/schema.sql) (comentarios), después **todo** [`supabase/restaurants.sql`](supabase/restaurants.sql) (restaurantes, historial y restaurantes iniciales), luego **todo** [`supabase/group.sql`](supabase/group.sql) (cuentas, porras y rankings), **todo** [`supabase/impostor.sql`](supabase/impostor.sql) (palabras del grupo del Impostor) y por último **todo** [`supabase/plans.sql`](supabase/plans.sql) (planes por hacer).
+2. *SQL Editor → New query*: pega y ejecuta (*Run*) **todo** [`supabase/schema.sql`](supabase/schema.sql) (comentarios), después **todo** [`supabase/restaurants.sql`](supabase/restaurants.sql) (restaurantes, historial y restaurantes iniciales), luego **todo** [`supabase/group.sql`](supabase/group.sql) (cuentas, porras y rankings), **todo** [`supabase/impostor.sql`](supabase/impostor.sql) (palabras del grupo del Impostor), **todo** [`supabase/plans.sql`](supabase/plans.sql) (planes por hacer) y por último **todo** [`supabase/private.sql`](supabase/private.sql) (miembros del grupo y app privada: sin el código del grupo no se puede ni leer).
 3. Fija el código del grupo en otra consulta (**no lo guardes en el repositorio**):
    ```sql
    select private.set_edit_code('vuestro-codigo');

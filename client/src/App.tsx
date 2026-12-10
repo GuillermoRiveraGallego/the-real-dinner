@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { UserProvider, useUser } from './context/UserContext';
@@ -7,6 +7,10 @@ import { DrawProvider } from './context/DrawContext';
 import { BottomNav } from './components/layout/BottomNav';
 import { UpdatePrompt } from './components/layout/PwaStatus';
 import { NameGate } from './components/NameGate';
+import { AccessGate } from './components/AccessGate';
+import { SUPABASE_ENABLED, getSavedCode } from './lib/supabase';
+import { checkSavedCode, forgetCode } from './lib/restaurants';
+import { findMember, useMemberNames } from './lib/members';
 import { Skeleton } from './components/ui/misc';
 import HomePage from './pages/HomePage';
 import RestaurantsPage from './pages/RestaurantsPage';
@@ -88,16 +92,54 @@ function AnimatedRoutes() {
 }
 
 function Shell() {
-  const { name } = useUser();
+  const [unlocked, setUnlocked] = useState(() => !SUPABASE_ENABLED || !!getSavedCode());
+  const [reason, setReason] = useState('');
+
+  // Si el código del grupo cambia, el guardado deja de valer: se vuelve a pedir.
+  useEffect(() => {
+    if (!SUPABASE_ENABLED || !unlocked) return;
+    void checkSavedCode().then((ok) => {
+      if (ok === false) {
+        forgetCode();
+        setReason('El código del grupo ha cambiado. Escribe el nuevo.');
+        setUnlocked(false);
+      }
+    });
+  }, [unlocked]);
+
+  return (
+    <>
+      <UpdatePrompt />
+      {unlocked ? (
+        <Inside />
+      ) : (
+        // Recarga para que todo se descargue ya con el código.
+        <AccessGate reason={reason} onUnlocked={() => window.location.reload()} />
+      )}
+    </>
+  );
+}
+
+function Inside() {
+  const { name, setName } = useUser();
+  const { names, ready } = useMemberNames();
   const { pathname } = useLocation();
+  const listed = name && ready && names.length ? findMember(names, name) : name;
+
+  // «nacho» → «Nacho»: se ajusta solo al nombre de la lista.
+  useEffect(() => {
+    if (name && listed && listed !== name) setName(listed);
+  }, [name, listed, setName]);
+
   // Los juegos ocupan toda la pantalla: sin barra inferior.
   const immersive = pathname.startsWith('/decidir/') || /^\/juegos\/(impostor|bomba|frente|termometro|prohibida|stop)$/.test(pathname);
 
   return (
     <>
-      <UpdatePrompt />
       {!name ? (
         <NameGate />
+      ) : !listed ? (
+        <NameGate message={`Ahora elegimos el nombre de una lista común para que nadie salga repetido. ¿Cuál eres?`} />
       ) : (
         <>
           <div className={immersive ? '' : 'pb-[calc(env(safe-area-inset-bottom)+7rem)]'}>
