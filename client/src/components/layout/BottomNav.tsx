@@ -4,9 +4,9 @@ import { House, UtensilsCrossed, MapPinned, Gamepad2, Wallet } from 'lucide-reac
 import { haptic } from '../../lib/feedback';
 
 const ITEMS = [
-  { to: '/', label: 'Inicio', icon: House },
+  { to: '/planes', label: 'Planes', icon: MapPinned },
   { to: '/restaurantes', label: 'Sitios', icon: UtensilsCrossed },
-  { to: '/planes', label: 'Planes', icon: MapPinned, center: true },
+  { to: '/', label: 'Inicio', icon: House, center: true },
   { to: '/juegos', label: 'Juegos', icon: Gamepad2 },
   { to: '/cuentas', label: 'Cuentas', icon: Wallet },
 ];
