@@ -93,7 +93,36 @@ function tone(freq: number, start: number, dur: number, type: OscillatorType = '
   osc.stop(t + dur + 0.02);
 }
 
+function noise(dur: number, gain = 0.5, lowpass = 900) {
+  const a = audio();
+  if (!a) return;
+  const len = Math.floor(a.sampleRate * dur);
+  const buf = a.createBuffer(1, len, a.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2);
+  const src = a.createBufferSource();
+  src.buffer = buf;
+  const f = a.createBiquadFilter();
+  f.type = 'lowpass';
+  f.frequency.value = lowpass;
+  const g = a.createGain();
+  g.gain.value = gain;
+  src.connect(f).connect(g).connect(a.destination);
+  src.start();
+}
+
 export const sounds = {
+  boom: () => {
+    noise(1.2, 0.9, 700);
+    tone(90, 0, 0.5, 'sawtooth', 0.25);
+    tone(55, 0.05, 0.8, 'sine', 0.5);
+  },
+  fuse: () => tone(2200, 0, 0.02, 'square', 0.035),
+  stop: () => {
+    tone(880, 0, 0.12, 'square', 0.12);
+    tone(660, 0.12, 0.12, 'square', 0.12);
+    tone(440, 0.24, 0.3, 'square', 0.12);
+  },
   tick: () => tone(1400, 0, 0.035, 'square', 0.05),
   pop: () => tone(620, 0, 0.08, 'triangle', 0.12),
   whoosh: () => {

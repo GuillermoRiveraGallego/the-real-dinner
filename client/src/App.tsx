@@ -19,6 +19,11 @@ const SwipePage = lazy(() => import('./pages/games/SwipePage'));
 const EliminationPage = lazy(() => import('./pages/games/EliminationPage'));
 const GamesPage = lazy(() => import('./pages/GamesPage'));
 const ImpostorPage = lazy(() => import('./pages/games/ImpostorPage'));
+const BombPage = lazy(() => import('./pages/games/BombPage'));
+const ForeheadPage = lazy(() => import('./pages/games/ForeheadPage'));
+const ThermometerPage = lazy(() => import('./pages/games/ThermometerPage'));
+const TabooPage = lazy(() => import('./pages/games/TabooPage'));
+const StopPage = lazy(() => import('./pages/games/StopPage'));
 const BetsPage = lazy(() => import('./pages/BetsPage'));
 const RankingsPage = lazy(() => import('./pages/RankingsPage'));
 const BillsPage = lazy(() => import('./pages/BillsPage'));
@@ -63,6 +68,11 @@ function AnimatedRoutes() {
             <Route path="/decidir/eliminacion" element={<EliminationPage />} />
             <Route path="/juegos" element={<GamesPage />} />
             <Route path="/juegos/impostor" element={<ImpostorPage />} />
+            <Route path="/juegos/bomba" element={<BombPage />} />
+            <Route path="/juegos/frente" element={<ForeheadPage />} />
+            <Route path="/juegos/termometro" element={<ThermometerPage />} />
+            <Route path="/juegos/prohibida" element={<TabooPage />} />
+            <Route path="/juegos/stop" element={<StopPage />} />
             <Route path="/juegos/porras" element={<BetsPage />} />
             <Route path="/juegos/rankings" element={<RankingsPage />} />
             <Route path="/cuentas" element={<BillsPage />} />
@@ -79,7 +89,7 @@ function Shell() {
   const { name } = useUser();
   const { pathname } = useLocation();
   // Los juegos ocupan toda la pantalla: sin barra inferior.
-  const immersive = pathname.startsWith('/decidir/') || pathname === '/juegos/impostor';
+  const immersive = pathname.startsWith('/decidir/') || /^\/juegos\/(impostor|bomba|frente|termometro|prohibida|stop)$/.test(pathname);
 
   return (
     <>

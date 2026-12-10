@@ -39,6 +39,25 @@ export default function GamesPage() {
         </Link>
       </motion.div>
 
+      <h2 className="mt-8 mb-3 font-display text-[22px] leading-none font-extrabold tracking-tight">🎉 De sobremesa</h2>
+      <div className="grid grid-cols-2 gap-3">
+        <Tile to="/juegos/bomba" delay={0.05} bg="from-[#f97316] to-[#991b1b]" emoji="💣" title="La Bomba" text="Di una palabra y pasa" />
+        <Tile to="/juegos/frente" delay={0.08} bg="from-[#06b6d4] to-[#4338ca]" emoji="🤯" title="En la frente" text="Adivina tu palabra" />
+        <Tile to="/juegos/termometro" delay={0.11} bg="from-[#facc15] to-[#e11d48]" emoji="🌡️" title="Termómetro" text="Una pista, mucho debate" dark />
+        <Tile to="/juegos/prohibida" delay={0.14} bg="from-[#a855f7] to-[#be185d]" emoji="🚫" title="Prohibida" text="Por equipos, sin decir…" />
+      </div>
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.17, type: 'spring', stiffness: 260, damping: 22 }} className="mt-3">
+        <Link to="/juegos/stop" onClick={() => haptic('tap')} className="relative flex h-[96px] items-center overflow-hidden rounded-[1.75rem] bg-gradient-to-r from-[#10b981] to-[#0e7490] px-5 active:scale-[0.98]">
+          <div className="relative">
+            <h3 className="font-display text-[26px] leading-none font-extrabold tracking-tight">Stop ✋</h3>
+            <p className="mt-1 text-xs font-semibold text-white/75">El de toda la vida: una letra, papel y boli</p>
+          </div>
+          <motion.span className="absolute right-4 font-display text-[64px] leading-none font-extrabold text-white/25" animate={{ rotate: [-6, 6, -6] }} transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}>
+            M
+          </motion.span>
+        </Link>
+      </motion.div>
+
       <h2 className="mt-8 mb-3 font-display text-[22px] leading-none font-extrabold tracking-tight">🔥 Piques del grupo</h2>
       <div className="grid grid-cols-2 gap-3">
         <Tile to="/juegos/porras" delay={0.08} bg="from-sun to-[#b45309]" emoji="🎯" title="Porras" text={live ? `${live} en juego` : 'Apostad por lo que sea'} dark />
@@ -57,7 +76,7 @@ function Tile({ to, bg, emoji, title, text, delay, dark }: { to: string; bg: str
         <motion.span className="absolute -right-3 -bottom-4 text-[84px] leading-none" animate={{ rotate: [-6, 6, -6] }} transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}>
           {emoji}
         </motion.span>
-        <h3 className="relative font-display text-[26px] leading-none font-extrabold tracking-tight">{title}</h3>
+        <h3 className="relative font-display text-[24px] leading-none font-extrabold tracking-tight">{title}</h3>
         <p className={`relative mt-1 text-xs font-semibold ${dark ? 'text-ink/70' : 'text-white/75'}`}>{text}</p>
       </Link>
     </motion.div>
