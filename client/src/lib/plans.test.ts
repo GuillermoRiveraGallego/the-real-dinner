@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { countdown, daysUntil, nextPlan, normalizeLink, sortPlans, type Plan } from './plans';
+import { countdown, daysUntil, guessPlanEmoji, nextPlan, normalizeLink, sortPlans, type Plan } from './plans';
 
 const plan = (o: Partial<Plan>): Plan => ({
   id: Math.random().toString(36),
@@ -48,5 +48,17 @@ describe('planes', () => {
     expect(normalizeLink('entradas.com/ice-cube')).toBe('https://entradas.com/ice-cube');
     expect(normalizeLink('http://a.es')).toBe('http://a.es');
     expect(normalizeLink('  ')).toBe('');
+  });
+
+  it('sugiere el tipo por el nombre', () => {
+    expect(guessPlanEmoji('La modelo de Barcelona')).toBe('🏛️');
+    expect(guessPlanEmoji('Monasterio de Veruela')).toBe('🏛️');
+    expect(guessPlanEmoji('Mirador del Moncayo')).toBe('⛰️');
+    expect(guessPlanEmoji('Ice Cube en el Rumore')).toBe('🎤');
+    expect(guessPlanEmoji('Panillo templo budista')).toBe('🏛️');
+    expect(guessPlanEmoji('Escapada a Lisboa')).toBe('✈️');
+    expect(guessPlanEmoji('Marta')).toBeNull();
+    expect(guessPlanEmoji('Cena en el Tubo')).toBe('🍽️');
+    expect(guessPlanEmoji('Barbacoa')).toBeNull();
   });
 });

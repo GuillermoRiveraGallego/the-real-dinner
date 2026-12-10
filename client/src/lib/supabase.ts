@@ -27,7 +27,7 @@ export function friendlyError(status: number, body: { message?: string; code?: s
   const msg = body?.message ?? '';
   const code = body?.code ?? '';
   if (/Código incorrecto/i.test(msg) || code === '28000') return 'Código incorrecto';
-  if (code === '23505' || /duplicate key/i.test(msg)) return 'Ya existe un restaurante con ese nombre';
+  if (code === '23505' || /duplicate key/i.test(msg)) return 'Ya existe uno con ese nombre';
   if (code === '23514' || /check constraint/i.test(msg)) return 'Hay algún dato no válido';
   if (code === 'P0002' || /ya no existe/i.test(msg)) return 'Ese restaurante ya no existe';
   if (code === '42501' || /row-level security/i.test(msg)) return 'Código incorrecto';

@@ -39,6 +39,25 @@ export const PLAN_KINDS = [
   { emoji: '📍', label: 'Otro' },
 ];
 
+const GUESSES: [RegExp, string][] = [
+  [/concierto|festival|gira|tour|live|directo|rumore|actuaci/i, '🎤'],
+  [/monasterio|museo|catedral|castillo|iglesia|palacio|prisi[oó]n|c[aá]rcel|modelo|templo|ruinas|exposici|visita/i, '🏛️'],
+  [/playa|cala|costa|mar\b/i, '🏖️'],
+  [/mirador|monte|pico|moncayo|pirineo|ruta|senderismo|cumbre|sierra|ibón|ibon/i, '⛰️'],
+  [/viaje|vuelo|escapada|finde en|semana en|isla|par[ií]s|londres|roma|lisboa|oporto/i, '✈️'],
+  [/fiesta|discoteca|cumple|boda|despedida|nochevieja|verbena|fiestas/i, '🎉'],
+  [/restaurante|cena|comida|comer|cenar|vermut|bar\b|tapas|asador|sidrer/i, '🍽️'],
+  [/partido|f[uú]tbol|p[aá]del|tenis|esqu[ií]|surf|kayak|rafting|karting|estadio/i, '⚽'],
+  [/teatro|musical|mon[oó]logo|circo|espect[aá]culo|cine/i, '🎭'],
+  [/parque de atracciones|port aventura|warner|parque acu[aá]tico|aquapark|zoo/i, '🎢'],
+  [/excursi[oó]n|naturaleza|cascada|lago|r[ií]o|bosque|cueva|nacimiento/i, '🏞️'],
+];
+
+/** Tipo de plan sugerido a partir del nombre («Concierto de…» → 🎤). null si no hay pista. */
+export function guessPlanEmoji(text: string): string | null {
+  return GUESSES.find(([re]) => re.test(text))?.[1] ?? null;
+}
+
 export const plansStore = createTableStore<Plan>('plans', 'select=*');
 
 // ---------- Fechas ----------

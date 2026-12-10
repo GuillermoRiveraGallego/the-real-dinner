@@ -32,6 +32,9 @@ import { addWord, deleteWord, pendingLocalWords, toEntries, uploadLocalWords, wo
 
 const SETTINGS_KEY = 'dc:impostor-settings';
 const SCORES_KEY = 'dc:impostor-scores';
+const SCORES_AT_KEY = 'dc:impostor-scores-at';
+/** El marcador es «de la noche»: si la última partida fue hace más de 8 h, empieza de cero. */
+const NIGHT_MS = 8 * 60 * 60 * 1000;
 const RECENT_KEY = 'dc:impostor-recent';
 
 type Phase =
@@ -71,10 +74,13 @@ export default function ImpostorPage() {
   const [alive, setAlive] = useState<string[]>([]);
   const [clues, setClues] = useState<{ who: string; word: string; round: number }[]>([]);
   const roundRef = useRef(1);
-  const [scores, setScores] = useState<Record<string, number>>(() => storage.get(SCORES_KEY, {}));
+  const [scores, setScores] = useState<Record<string, number>>(() => (Date.now() - storage.get<number>(SCORES_AT_KEY, 0) > NIGHT_MS ? {} : storage.get(SCORES_KEY, {})));
 
   useEffect(() => storage.set(SETTINGS_KEY, settings), [settings]);
-  useEffect(() => storage.set(SCORES_KEY, scores), [scores]);
+  useEffect(() => {
+    storage.set(SCORES_KEY, scores);
+    if (Object.keys(scores).length) storage.set(SCORES_AT_KEY, Date.now());
+  }, [scores]);
 
   const pool = useMemo(() => (custom.length ? [...CATEGORIES, customCategory(custom)] : CATEGORIES), [custom]);
 

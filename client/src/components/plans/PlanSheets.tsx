@@ -5,10 +5,10 @@ import { Sheet } from '../ui/Sheet';
 import { Button } from '../ui/Button';
 import { Avatar, inputClass } from '../ui/misc';
 import { PickerMap } from './PlanMap';
-import { countdown, formatPlanDate, geocode, mapsUrl, PLAN_KINDS, type GeoResult, type Plan, type PlanDraft } from '../../lib/plans';
+import { countdown, formatPlanDate, geocode, guessPlanEmoji, mapsUrl, PLAN_KINDS, type GeoResult, type Plan, type PlanDraft } from '../../lib/plans';
 import { haptic } from '../../lib/feedback';
 
-const EMPTY: PlanDraft = { title: '', emoji: '🏞️', place: '', lat: null, lng: null, plan_date: null, link: '', note: '' };
+const EMPTY: PlanDraft = { title: '', emoji: '📍', place: '', lat: null, lng: null, plan_date: null, link: '', note: '' };
 
 const IDEAS = ['Monasterio de Veruela', 'Mirador del Moncayo', 'Concierto en Zaragoza', 'Escapada a Barcelona', 'Ruta por los Pirineos'];
 
@@ -22,6 +22,8 @@ export function PlanFormSheet({ open, onClose, initial, onSave }: { open: boolea
   const [focus, setFocus] = useState(0);
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState('');
+  // Mientras no se elija el tipo a mano, se sugiere a partir del nombre.
+  const [kindTouched, setKindTouched] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -30,9 +32,11 @@ export function PlanFormSheet({ open, onClose, initial, onSave }: { open: boolea
     setResults(null);
     setSearchErr('');
     setErr('');
+    setKindTouched(!!initial);
   }, [open, initial]);
 
   const set = <K extends keyof PlanDraft>(k: K, v: PlanDraft[K]) => setD((x) => ({ ...x, [k]: v }));
+  const setTitle = (title: string) => setD((x) => ({ ...x, title, emoji: kindTouched ? x.emoji : (guessPlanEmoji(title) ?? '📍') }));
 
   const search = async () => {
     const text = (q || d.title).trim();
@@ -52,7 +56,11 @@ export function PlanFormSheet({ open, onClose, initial, onSave }: { open: boolea
 
   const choose = (r: GeoResult) => {
     haptic('tap');
-    setD((x) => ({ ...x, lat: r.lat, lng: r.lng, place: [r.name, r.detail].filter(Boolean).join(', ').slice(0, 200), title: x.title || r.name }));
+    setD((x) => {
+      const title = x.title || r.name;
+      const emoji = kindTouched ? x.emoji : (guessPlanEmoji(`${title} ${r.name}`) ?? x.emoji);
+      return { ...x, lat: r.lat, lng: r.lng, place: [r.name, r.detail].filter(Boolean).join(', ').slice(0, 200), title, emoji };
+    });
     setResults(null);
     setFocus((f) => f + 1);
   };
@@ -89,11 +97,11 @@ export function PlanFormSheet({ open, onClose, initial, onSave }: { open: boolea
     >
       <div className="space-y-5 pt-1 pb-2">
         <div>
-          <input className={`${inputClass} font-display text-lg font-bold`} placeholder="¿Qué plan? (p. ej. Monasterio de Veruela)" value={d.title} maxLength={80} onChange={(e) => set('title', e.target.value)} />
+          <input className={`${inputClass} font-display text-lg font-bold`} placeholder="¿Qué plan? (p. ej. Monasterio de Veruela)" value={d.title} maxLength={80} onChange={(e) => setTitle(e.target.value)} />
           {!initial && !d.title && (
             <div className="mt-2 flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none]">
               {IDEAS.map((i) => (
-                <button key={i} onClick={() => set('title', i)} className="shrink-0 rounded-full bg-white/[0.06] px-3 py-1.5 text-xs font-semibold text-soft active:scale-95">
+                <button key={i} onClick={() => setTitle(i)} className="shrink-0 rounded-full bg-white/[0.06] px-3 py-1.5 text-xs font-semibold text-soft active:scale-95">
                   {i}
                 </button>
               ))}
@@ -109,7 +117,7 @@ export function PlanFormSheet({ open, onClose, initial, onSave }: { open: boolea
                 key={k.emoji}
                 aria-label={k.label}
                 title={k.label}
-                onClick={() => (haptic('tick'), set('emoji', k.emoji))}
+                onClick={() => (haptic('tick'), setKindTouched(true), set('emoji', k.emoji))}
                 className={`flex flex-col items-center gap-0.5 rounded-2xl py-2 transition-colors ${d.emoji === k.emoji ? 'bg-flame/20 ring-2 ring-flame' : 'bg-smoke'}`}
               >
                 <span className="text-2xl">{k.emoji}</span>

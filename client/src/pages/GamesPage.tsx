@@ -64,7 +64,9 @@ export default function GamesPage() {
         <Tile to="/juegos/rankings" delay={0.14} bg="from-grape to-[#3b0764]" emoji="🏆" title="Rankings" text={matches.length ? `${matches.length} partidas` : 'FIFA, pádel, mus…'} />
       </div>
 
-      <p className="mt-6 text-center text-xs text-mute">¿Buscabais la ruleta? Está en «Decidir» 🎲</p>
+      <Link to="/decidir" className="mt-6 block text-center text-xs text-mute">
+        ¿Buscabais la ruleta? Está en <span className="font-bold text-flame">Sitios → ¿No os decidís?</span> 🎲
+      </Link>
     </div>
   );
 }

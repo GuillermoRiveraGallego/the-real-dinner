@@ -20,7 +20,7 @@ export default defineConfig({
         id: BASE,
         name: '¿Dónde cenamos?',
         short_name: 'Dónde cenamos',
-        description: 'Decidid dónde cenar en Zaragoza a base de ruletas, dedos, swipes y duelos.',
+        description: 'Cenas, planes, cuentas y juegos de la peña.',
         lang: 'es',
         dir: 'ltr',
         start_url: BASE,
