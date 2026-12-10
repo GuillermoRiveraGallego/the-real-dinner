@@ -99,6 +99,23 @@ export default function HomePage() {
         </motion.button>
       </section>
 
+      {/* Más cosas del grupo */}
+      <section className="mt-4 grid grid-cols-4 gap-2">
+        {[
+          { to: '/cuentas', emoji: '💸', label: 'Cuentas', bg: 'bg-mint/12 text-mint' },
+          { to: '/juegos/impostor', emoji: '🕵️', label: 'Impostor', bg: 'bg-bubble/12 text-bubble' },
+          { to: '/juegos/porras', emoji: '🎯', label: 'Porras', bg: 'bg-sun/12 text-sun' },
+          { to: '/juegos/rankings', emoji: '🏆', label: 'Rankings', bg: 'bg-grape/15 text-[#b79cff]' },
+        ].map((q, i) => (
+          <motion.div key={q.to} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 + i * 0.05 }}>
+            <Link to={q.to} onClick={() => haptic('tap')} className={`flex flex-col items-center gap-1 rounded-2xl py-3 active:scale-95 ${q.bg}`}>
+              <span className="text-2xl">{q.emoji}</span>
+              <span className="text-[11px] font-extrabold">{q.label}</span>
+            </Link>
+          </motion.div>
+        ))}
+      </section>
+
       {/* Recomendado */}
       <section className="mt-8">
         <SectionTitle

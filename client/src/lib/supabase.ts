@@ -24,7 +24,10 @@ export function friendlyError(status: number, body: { message?: string; code?: s
   if (code === '23505' || /duplicate key/i.test(msg)) return 'Ya existe un restaurante con ese nombre';
   if (code === '23514' || /check constraint/i.test(msg)) return 'Hay algún dato no válido';
   if (code === 'P0002' || /ya no existe/i.test(msg)) return 'Ese restaurante ya no existe';
-  if (code === 'PGRST202' || code === 'PGRST205') return 'Falta configurar Supabase (ejecuta los SQL de la carpeta supabase/)';
+  if (code === '42501' || /row-level security/i.test(msg)) return 'Código incorrecto';
+  if (code === 'PGRST202' || code === 'PGRST205' || code === '42P01') return 'Falta configurar Supabase (ejecuta los SQL de la carpeta supabase/)';
+  // Mensajes de las comprobaciones de supabase/group.sql (raise exception '...').
+  if (code === 'P0001' && msg) return msg;
   return `Supabase respondió ${status}${msg ? `: ${msg}` : ''}`;
 }
 
@@ -57,6 +60,19 @@ export function insert<T>(table: string, row: unknown, offlineMsg: string): Prom
   return request<T>(
     `/${table}`,
     { method: 'POST', headers: headers({ 'Content-Type': 'application/json', Prefer: 'return=representation' }), body: JSON.stringify(row) },
+    offlineMsg,
+  );
+}
+
+/** Petición genérica a la API REST (para PATCH/DELETE/upsert con cabeceras propias). */
+export function rest<T>(path: string, method: string, body: unknown, extra: Record<string, string>, offlineMsg: string): Promise<T> {
+  return request<T>(
+    path,
+    {
+      method,
+      headers: headers({ ...(body === undefined ? {} : { 'Content-Type': 'application/json' }), ...extra }),
+      body: body === undefined ? undefined : JSON.stringify(body),
+    },
     offlineMsg,
   );
 }

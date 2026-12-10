@@ -55,7 +55,7 @@ export default defineConfig({
             options: {
               cacheName: 'supabase-notes',
               networkTimeoutSeconds: 6,
-              expiration: { maxEntries: 20, maxAgeSeconds: 60 * 60 * 24 * 30 },
+              expiration: { maxEntries: 40, maxAgeSeconds: 60 * 60 * 24 * 30 },
               cacheableResponse: { statuses: [200] },
             },
           },

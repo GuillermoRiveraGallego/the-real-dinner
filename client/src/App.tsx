@@ -17,6 +17,12 @@ const WheelPage = lazy(() => import('./pages/games/WheelPage'));
 const FingersPage = lazy(() => import('./pages/games/FingersPage'));
 const SwipePage = lazy(() => import('./pages/games/SwipePage'));
 const EliminationPage = lazy(() => import('./pages/games/EliminationPage'));
+const GamesPage = lazy(() => import('./pages/GamesPage'));
+const ImpostorPage = lazy(() => import('./pages/games/ImpostorPage'));
+const BetsPage = lazy(() => import('./pages/BetsPage'));
+const RankingsPage = lazy(() => import('./pages/RankingsPage'));
+const BillsPage = lazy(() => import('./pages/BillsPage'));
+const BillDetailPage = lazy(() => import('./pages/BillDetailPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
 function PageFallback() {
@@ -55,6 +61,12 @@ function AnimatedRoutes() {
             <Route path="/decidir/dedos" element={<FingersPage />} />
             <Route path="/decidir/tinder" element={<SwipePage />} />
             <Route path="/decidir/eliminacion" element={<EliminationPage />} />
+            <Route path="/juegos" element={<GamesPage />} />
+            <Route path="/juegos/impostor" element={<ImpostorPage />} />
+            <Route path="/juegos/porras" element={<BetsPage />} />
+            <Route path="/juegos/rankings" element={<RankingsPage />} />
+            <Route path="/cuentas" element={<BillsPage />} />
+            <Route path="/cuentas/:id" element={<BillDetailPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Suspense>
@@ -67,7 +79,7 @@ function Shell() {
   const { name } = useUser();
   const { pathname } = useLocation();
   // Los juegos ocupan toda la pantalla: sin barra inferior.
-  const immersive = pathname.startsWith('/decidir/');
+  const immersive = pathname.startsWith('/decidir/') || pathname === '/juegos/impostor';
 
   return (
     <>

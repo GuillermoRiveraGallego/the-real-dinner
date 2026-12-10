@@ -78,7 +78,7 @@ function CodeSheet({ open, onClose, onUnlocked }: { open: boolean; onClose: () =
       >
         <div className="flex items-center gap-3 rounded-2xl bg-smoke p-3.5 text-sm text-soft">
           <KeyRound className="size-5 shrink-0 text-flame" />
-          Para añadir, editar o borrar restaurantes hace falta el código del grupo. Solo te lo pediremos una vez en este móvil.
+          Para guardar cambios del grupo (restaurantes, cuentas, porras, rankings…) hace falta el código del grupo. Solo te lo pediremos una vez en este móvil.
         </div>
         <motion.div key={shake} animate={shake ? { x: [0, -10, 10, -6, 6, 0] } : {}} transition={{ duration: 0.4 }}>
           <input

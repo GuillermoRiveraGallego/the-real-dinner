@@ -13,6 +13,8 @@ La web es estática (GitHub Pages). Los **restaurantes** (editables desde la app
 | **Inicio** | Saludo, «¿Dónde cenamos hoy?», recomendación aleatoria, pendientes de probar, carruseles por categoría y accesos rápidos. |
 | **Restaurantes** | Buscador, chips de categorías (selección múltiple), orden por nombre, precio o valoración, ficha con enlace a Google Maps y comentarios del grupo («Goiko · Nacho: no pidáis las patatas»). Añadir, editar y borrar con el **código del grupo**. |
 | **Decidir** | 🎡 Ruleta · ☝️ Selector de dedos multitáctil · 💘 Swipe por turnos · ⚔️ Torneo de eliminación. El ganador se puede mandar al grupo por WhatsApp. |
+| **Juegos** | 🕵️ **El Impostor** (un móvil que se pasan: todos tienen la palabra secreta menos el impostor; pistas, votación, última oportunidad, modo caos, palabras del grupo) · 🎯 **Porras** (opciones o número más cercano, bote de puntos y tabla de porreros) · 🏆 **Rankings** (partidas de FIFA, pádel, mus… con Elo, podio y rachas; el Impostor puede guardar ahí sus partidas). |
+| **Cuentas** | Tipo Tricount: gastos a partes iguales, por partes o por importes; cada gasto se reparte solo entre quien estaba (si alguien se suma más tarde, no paga lo de antes); saldos, «quién paga a quién» con el mínimo de pagos y botón de «Pagado». |
 
 ## ✏️ Añadir o cambiar restaurantes
 
@@ -24,7 +26,7 @@ Desde la app: **Restaurantes → Añadir**, o en la ficha de un restaurante **�
 ## 🗄️ Supabase (restaurantes, comentarios y valoraciones)
 
 1. Crea un proyecto gratuito en [supabase.com](https://supabase.com) (*New project*; región Europa).
-2. *SQL Editor → New query*: pega y ejecuta (*Run*) **todo** [`supabase/schema.sql`](supabase/schema.sql) (comentarios) y después **todo** [`supabase/restaurants.sql`](supabase/restaurants.sql) (restaurantes, historial y restaurantes iniciales).
+2. *SQL Editor → New query*: pega y ejecuta (*Run*) **todo** [`supabase/schema.sql`](supabase/schema.sql) (comentarios), después **todo** [`supabase/restaurants.sql`](supabase/restaurants.sql) (restaurantes, historial y restaurantes iniciales) y por último **todo** [`supabase/group.sql`](supabase/group.sql) (cuentas, porras y rankings).
 3. Fija el código del grupo en otra consulta (**no lo guardes en el repositorio**):
    ```sql
    select private.set_edit_code('vuestro-codigo');
