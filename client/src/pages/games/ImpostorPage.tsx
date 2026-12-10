@@ -486,7 +486,7 @@ function DealStep({ game, settings, index, onNext }: { game: Deal; settings: Imp
                 {game.impostors.length > 1 && <p className="mt-2 text-sm font-bold text-white/80">Hay {game.impostors.length} impostores</p>}
                 <div className="mt-5 space-y-1.5">
                   {settings.showCategory && <p className="rounded-full bg-black/25 px-3 py-1 text-sm font-bold">{game.category.emoji} {game.category.label}</p>}
-                  {settings.hint && <p className="rounded-full bg-black/25 px-3 py-1 text-sm font-bold">💡 Pista: {game.hint}</p>}
+                  {settings.hint && <p className="rounded-full bg-black/25 px-3 py-1 text-sm font-bold">💡 Pista: {game.hint || 'esta no tiene, ¡improvisa!'}</p>}
                   {!settings.hint && !settings.showCategory && <p className="text-sm text-white/80">Sin pistas. Escucha y disimula.</p>}
                 </div>
               </>
@@ -884,7 +884,7 @@ function EndScreen({
             {game.category.emoji} {game.category.label} · la palabra era
           </p>
           <p className="font-display text-4xl font-extrabold tracking-tight">{game.word}</p>
-          {settings.hint && !noImpostor && <p className="mt-1 text-sm text-ink/60">💡 Pista del impostor: {game.hint}</p>}
+          {settings.hint && !noImpostor && <p className="mt-1 text-sm text-ink/60">💡 Pista del impostor: {game.hint || '(ninguna)'}</p>}
         </div>
 
         {!noImpostor && (

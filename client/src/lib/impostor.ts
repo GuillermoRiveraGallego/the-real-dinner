@@ -31,6 +31,22 @@ const w = (list: string): WordEntry[] =>
 
 export const CATEGORIES: WordCategory[] = [
   {
+    key: 'pena',
+    label: 'La peña',
+    emoji: '👯',
+    words: w(`
+      Nacho Lara | Alarma
+      Marta | Pastillas
+      Guille
+      Ioana | Rubio
+      Lucía | Alturas
+      Marco | Rascacielos
+      Cris | Rojo
+      Adri | Carteras
+      Elena | Flequillos
+    `),
+  },
+  {
     key: 'comida',
     label: 'Comida',
     emoji: '🍔',
@@ -378,7 +394,7 @@ export interface ImpostorSettings {
 export const DEFAULT_SETTINGS: ImpostorSettings = {
   players: [],
   impostors: 1,
-  categories: ['comida', 'zaragoza', 'animales', 'lugares', 'objetos', 'fiesta'],
+  categories: ['pena', 'comida', 'zaragoza', 'animales', 'lugares', 'objetos', 'fiesta'],
   hint: true,
   showCategory: false,
   lastChance: true,
