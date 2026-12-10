@@ -16,10 +16,8 @@ import {
   customCategory,
   deal,
   DEFAULT_SETTINGS,
-  loadCustomWords,
   maxImpostors,
   RULES,
-  saveCustomWords,
   type Deal,
   type ImpostorSettings,
   type Outcome,
@@ -30,6 +28,7 @@ import { haptic, sounds } from '../../lib/feedback';
 import { celebrate } from '../../lib/celebrate';
 import { addMatch, ensureGame } from '../../lib/rankings';
 import { GROUP_ENABLED } from '../../lib/groupData';
+import { addWord, deleteWord, pendingLocalWords, toEntries, uploadLocalWords, wordsStore } from '../../lib/impostorWords';
 
 const SETTINGS_KEY = 'dc:impostor-settings';
 const SCORES_KEY = 'dc:impostor-scores';
@@ -62,7 +61,11 @@ function Backdrop({ tone = 'red' }: { tone?: 'red' | 'grape' | 'mint' }) {
 export default function ImpostorPage() {
   const navigate = useNavigate();
   const [settings, setSettings] = useState<ImpostorSettings>(() => ({ ...DEFAULT_SETTINGS, ...storage.get<Partial<ImpostorSettings>>(SETTINGS_KEY, {}) }));
-  const [custom, setCustom] = useState<WordEntry[]>(loadCustomWords);
+  const { rows: groupWords } = wordsStore.use();
+  const [localVersion, setLocalVersion] = useState(0);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const localWords = useMemo(() => pendingLocalWords(groupWords), [groupWords, localVersion]);
+  const custom = useMemo<WordEntry[]>(() => [...toEntries(groupWords), ...localWords], [groupWords, localWords]);
   const [phase, setPhase] = useState<Phase>({ t: 'setup' });
   const [game, setGame] = useState<Deal | null>(null);
   const [alive, setAlive] = useState<string[]>([]);
@@ -138,7 +141,7 @@ export default function ImpostorPage() {
         />
         <AnimatePresence mode="wait">
           <motion.div key={phase.t + ('i' in phase ? phase.i : '')} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.22 }} className="flex flex-1 flex-col">
-            {phase.t === 'setup' && <Setup settings={settings} onChange={setSettings} custom={custom} onCustom={(c) => (setCustom(c), saveCustomWords(c))} onStart={start} scores={scores} onResetScores={() => setScores({})} />}
+            {phase.t === 'setup' && <Setup settings={settings} onChange={setSettings} custom={custom} onLocalChanged={() => setLocalVersion((v) => v + 1)} onStart={start} scores={scores} onResetScores={() => setScores({})} />}
             {phase.t === 'deal' && game && (
               <DealStep
                 game={game}
@@ -200,7 +203,7 @@ function Setup({
   settings,
   onChange,
   custom,
-  onCustom,
+  onLocalChanged,
   onStart,
   scores,
   onResetScores,
@@ -208,7 +211,7 @@ function Setup({
   settings: ImpostorSettings;
   onChange: (s: ImpostorSettings) => void;
   custom: WordEntry[];
-  onCustom: (c: WordEntry[]) => void;
+  onLocalChanged: () => void;
   onStart: () => void;
   scores: Record<string, number>;
   onResetScores: () => void;
@@ -339,7 +342,7 @@ function Setup({
           </li>
         </ol>
       </Sheet>
-      <CustomWordsSheet open={words} onClose={() => setWords(false)} words={custom} onChange={onCustom} />
+      <CustomWordsSheet open={words} onClose={() => setWords(false)} onLocalChanged={onLocalChanged} />
     </div>
   );
 }
@@ -376,19 +379,75 @@ function SpyArt() {
   );
 }
 
-function CustomWordsSheet({ open, onClose, words, onChange }: { open: boolean; onClose: () => void; words: WordEntry[]; onChange: (w: WordEntry[]) => void }) {
+function CustomWordsSheet({ open, onClose, onLocalChanged }: { open: boolean; onClose: () => void; onLocalChanged: () => void }) {
+  const { rows, status, error } = wordsStore.use();
+  const { name: me } = useUser();
+  const toast = useToast();
+  const gate = useEditGate();
   const [word, setWord] = useState('');
   const [hint, setHint] = useState('');
+  const [busy, setBusy] = useState(false);
+  const local = pendingLocalWords(rows);
+
   const add = () => {
-    if (!word.trim()) return;
-    onChange([{ word: word.trim().slice(0, 40), hint: hint.trim().slice(0, 40) || '???' }, ...words.filter((w) => w.word.toLowerCase() !== word.trim().toLowerCase())]);
-    setWord('');
-    setHint('');
+    const w = word.trim();
+    if (!w) return;
+    gate.run(async () => {
+      setBusy(true);
+      try {
+        await addWord(w, hint, me ?? '');
+        haptic('success');
+        setWord('');
+        setHint('');
+      } catch (e) {
+        toast.error((e as Error).message);
+      } finally {
+        setBusy(false);
+      }
+    });
   };
+
+  const remove = (id: string, w: string) => {
+    if (!confirm(`¿Quitar «${w}» para todo el grupo?`)) return;
+    gate.run(async () => {
+      try {
+        await deleteWord(id);
+      } catch (e) {
+        toast.error((e as Error).message);
+      }
+    });
+  };
+
+  const upload = () =>
+    gate.run(async () => {
+      setBusy(true);
+      try {
+        const n = await uploadLocalWords(me ?? '');
+        onLocalChanged();
+        toast.success(n ? `${n} ${n === 1 ? 'palabra subida' : 'palabras subidas'} al grupo 🤫` : 'Ya estaban todas en el grupo');
+      } catch (e) {
+        toast.error((e as Error).message);
+      } finally {
+        setBusy(false);
+      }
+    });
+
   return (
     <Sheet open={open} onClose={onClose} title="Palabras del grupo">
       <div className="space-y-4 pt-1 pb-4">
-        <p className="text-sm text-soft">Bromas internas, sitios vuestros, gente que conocéis todos… Se guardan en este móvil y salen en la categoría 🤫 «Del grupo».</p>
+        <p className="text-sm text-soft">Bromas internas, sitios vuestros, gente que conocéis todos… Se comparten con todo el grupo y salen en la categoría 🤫 «Del grupo».</p>
+        {!GROUP_ENABLED && <p className="rounded-2xl border border-sun/30 bg-sun/10 p-3 text-sm text-sun">Necesita Supabase configurado.</p>}
+        {status === 'error' && error && <p className="rounded-2xl border border-nope/30 bg-nope/10 p-3 text-sm text-nope">{error}</p>}
+        {local.length > 0 && GROUP_ENABLED && (
+          <div className="rounded-2xl border border-sun/30 bg-sun/10 p-3">
+            <p className="text-sm text-sun">
+              Tienes {local.length} {local.length === 1 ? 'palabra guardada' : 'palabras guardadas'} solo en este móvil: {local.map((w) => w.word).join(', ')}.
+            </p>
+            <Button size="sm" className="mt-2" loading={busy} onClick={upload}>
+              Compartirlas con el grupo
+            </Button>
+          </div>
+        )}
         <form
           className="space-y-2"
           onSubmit={(e) => {
@@ -399,21 +458,26 @@ function CustomWordsSheet({ open, onClose, words, onChange }: { open: boolean; o
           <input className={inputClass} placeholder="Palabra (p. ej. «El piso de Nacho»)" value={word} maxLength={40} onChange={(e) => setWord(e.target.value)} />
           <div className="flex gap-2">
             <input className={inputClass} placeholder="Pista para el impostor" value={hint} maxLength={40} onChange={(e) => setHint(e.target.value)} />
-            <Button type="submit" size="lg" disabled={!word.trim()} icon={<Plus className="size-5" />} aria-label="Añadir" />
+            <Button type="submit" size="lg" loading={busy} disabled={!word.trim() || !GROUP_ENABLED} icon={<Plus className="size-5" />} aria-label="Añadir" />
           </div>
         </form>
         <ul className="space-y-1.5">
-          {words.map((w) => (
-            <li key={w.word} className="flex items-center gap-3 rounded-xl bg-smoke px-3 py-2">
-              <span className="flex-1 font-semibold">{w.word}</span>
-              <span className="text-xs text-mute">💡 {w.hint}</span>
-              <button aria-label={`Quitar ${w.word}`} onClick={() => onChange(words.filter((x) => x !== w))} className="text-mute active:scale-90">
+          {rows.map((w) => (
+            <li key={w.id} className="flex items-center gap-3 rounded-xl bg-smoke px-3 py-2">
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-semibold">{w.word}</span>
+                {w.created_by && <span className="block text-[11px] text-mute">por {w.created_by}</span>}
+              </span>
+              <span className="shrink-0 text-xs text-mute">💡 {w.hint || '—'}</span>
+              <button aria-label={`Quitar ${w.word}`} onClick={() => remove(w.id, w.word)} className="shrink-0 text-mute active:scale-90">
                 <X className="size-4" />
               </button>
             </li>
           ))}
+          {!rows.length && status === 'ready' && <li className="py-4 text-center text-sm text-mute">Aún no hay ninguna. ¡Estrenad la lista!</li>}
         </ul>
       </div>
+      {gate.sheet}
     </Sheet>
   );
 }
