@@ -169,13 +169,13 @@ export function PlanFormSheet({ open, onClose, initial, onSave }: { open: boolea
           <p className="mt-1.5 text-xs text-mute">{d.lat != null ? `📍 ${d.place || 'Ubicación elegida'} · arrastra el pin para afinar` : 'Busca el sitio o toca el mapa para poner el pin. También puedes dejarlo sin ubicación.'}</p>
         </div>
 
-        <div className="grid grid-cols-2 gap-2">
-          <label className="block">
+        <div className="space-y-4">
+          <label className="block min-w-0">
             <span className="mb-1.5 flex items-center gap-1.5 text-sm font-bold text-soft">
               <CalendarDays className="size-4" /> Fecha <span className="font-normal text-mute">(opcional)</span>
             </span>
             <div className="relative">
-              <input type="date" className={`${inputClass} !py-3`} value={d.plan_date ?? ''} onChange={(e) => set('plan_date', e.target.value || null)} />
+              <input type="date" className={`${inputClass} block min-w-0 appearance-none !py-3 pr-12 [&::-webkit-date-and-time-value]:text-left`} value={d.plan_date ?? ''} onChange={(e) => set('plan_date', e.target.value || null)} />
               {d.plan_date && (
                 <button aria-label="Quitar fecha" onClick={() => set('plan_date', null)} className="absolute top-1/2 right-2 grid size-7 -translate-y-1/2 place-items-center rounded-full bg-white/10">
                   <X className="size-3.5" />
@@ -183,11 +183,11 @@ export function PlanFormSheet({ open, onClose, initial, onSave }: { open: boolea
               )}
             </div>
           </label>
-          <label className="block">
+          <label className="block min-w-0">
             <span className="mb-1.5 flex items-center gap-1.5 text-sm font-bold text-soft">
-              <Link2 className="size-4" /> Enlace
+              <Link2 className="size-4" /> Enlace <span className="font-normal text-mute">(opcional)</span>
             </span>
-            <input className={`${inputClass} !py-3`} placeholder="Entradas, web…" inputMode="url" value={d.link} onChange={(e) => set('link', e.target.value)} />
+            <input className={`${inputClass} !py-3`} placeholder="Entradas, web, Instagram…" inputMode="url" value={d.link} onChange={(e) => set('link', e.target.value)} />
           </label>
         </div>
 
