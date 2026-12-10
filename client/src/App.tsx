@@ -28,6 +28,7 @@ const BetsPage = lazy(() => import('./pages/BetsPage'));
 const RankingsPage = lazy(() => import('./pages/RankingsPage'));
 const BillsPage = lazy(() => import('./pages/BillsPage'));
 const BillDetailPage = lazy(() => import('./pages/BillDetailPage'));
+const PlansPage = lazy(() => import('./pages/PlansPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
 function PageFallback() {
@@ -75,6 +76,7 @@ function AnimatedRoutes() {
             <Route path="/juegos/stop" element={<StopPage />} />
             <Route path="/juegos/porras" element={<BetsPage />} />
             <Route path="/juegos/rankings" element={<RankingsPage />} />
+            <Route path="/planes" element={<PlansPage />} />
             <Route path="/cuentas" element={<BillsPage />} />
             <Route path="/cuentas/:id" element={<BillDetailPage />} />
             <Route path="*" element={<NotFoundPage />} />

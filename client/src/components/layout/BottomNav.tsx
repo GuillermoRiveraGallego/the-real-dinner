@@ -1,19 +1,20 @@
 import { NavLink, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { House, UtensilsCrossed, Dices, Gamepad2, Wallet } from 'lucide-react';
+import { House, UtensilsCrossed, MapPinned, Gamepad2, Wallet } from 'lucide-react';
 import { haptic } from '../../lib/feedback';
 
 const ITEMS = [
   { to: '/', label: 'Inicio', icon: House },
   { to: '/restaurantes', label: 'Sitios', icon: UtensilsCrossed },
-  { to: '/decidir', label: 'Decidir', icon: Dices, center: true },
+  { to: '/planes', label: 'Planes', icon: MapPinned, center: true },
   { to: '/juegos', label: 'Juegos', icon: Gamepad2 },
   { to: '/cuentas', label: 'Cuentas', icon: Wallet },
 ];
 
 export function BottomNav() {
   const { pathname } = useLocation();
-  const isActive = (to: string) => (to === '/' ? pathname === '/' : pathname.startsWith(to));
+  // «Decidir» vive dentro de Sitios: su pestaña se queda encendida.
+  const isActive = (to: string) => (to === '/' ? pathname === '/' : pathname.startsWith(to) || (to === '/restaurantes' && pathname.startsWith('/decidir')));
 
   return (
     <nav

@@ -168,3 +168,19 @@
     animation-iteration-count: 1 !important;
   }
 }
+
+/* Mapa de Planes: teselas de OpenStreetMap en modo oscuro. */
+.dc-dark-tiles {
+  filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.88) saturate(0.6);
+}
+.leaflet-container {
+  background: #1b1b1f;
+  font-family: inherit;
+}
+.leaflet-control-attribution {
+  background: rgb(0 0 0 / 0.55) !important;
+  color: #9a9aa3 !important;
+}
+.leaflet-control-attribution a {
+  color: #c8c8d0 !important;
+}

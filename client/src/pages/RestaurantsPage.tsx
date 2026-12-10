@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowDownUp, Plus, Search, X } from 'lucide-react';
+import { ArrowDownUp, ChevronRight, Dices, Plus, Search, X } from 'lucide-react';
 import { CategoryChips } from '../components/restaurant/CategoryChips';
 import { RestaurantCard } from '../components/restaurant/RestaurantCard';
 import { Chip, EmptyState } from '../components/ui/misc';
@@ -61,6 +61,22 @@ export default function RestaurantsPage() {
           </Button>
         )}
       </header>
+
+      {/* Decidir: ahora vive aquí */}
+      <Link
+        to="/decidir"
+        onClick={() => haptic('heavy')}
+        className="mt-4 flex items-center gap-3 rounded-[1.4rem] bg-gradient-to-r from-flame to-[#c42d0a] p-3 pr-4 text-ink shadow-[0_14px_34px_-14px_rgba(255,92,26,0.8)] active:scale-[0.98]"
+      >
+        <motion.span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-ink text-flame" animate={{ rotate: [0, -12, 12, 0] }} transition={{ duration: 2.4, repeat: Infinity, repeatDelay: 1.5 }}>
+          <Dices className="size-6" />
+        </motion.span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-display text-lg leading-tight font-extrabold">¿No os decidís?</span>
+          <span className="block text-xs font-semibold text-ink/70">Ruleta · Dedos · Swipe · Duelos</span>
+        </span>
+        <ChevronRight className="size-6" />
+      </Link>
 
       {/* Buscador */}
       <div className="sticky top-0 z-20 -mx-4 mt-4 bg-ink/85 px-4 pt-[calc(env(safe-area-inset-top)+0.5rem)] pb-3 backdrop-blur-xl">

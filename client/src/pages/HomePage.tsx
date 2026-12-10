@@ -15,6 +15,7 @@ import { RestaurantCover } from '../components/restaurant/RestaurantCover';
 import { PendingBadge, RestaurantTile } from '../components/restaurant/RestaurantCard';
 import { NameSheet } from '../components/NameGate';
 import type { CategoryKey, Restaurant } from '../types';
+import { countdown, formatPlanDate, nextPlan, plansStore } from '../lib/plans';
 
 function greeting() {
   const h = new Date().getHours();
@@ -102,7 +103,7 @@ export default function HomePage() {
       {/* Más cosas del grupo */}
       <section className="mt-4 grid grid-cols-4 gap-2">
         {[
-          { to: '/cuentas', emoji: '💸', label: 'Cuentas', bg: 'bg-mint/12 text-mint' },
+          { to: '/planes', emoji: '🗺️', label: 'Planes', bg: 'bg-mint/12 text-mint' },
           { to: '/juegos/impostor', emoji: '🕵️', label: 'Impostor', bg: 'bg-bubble/12 text-bubble' },
           { to: '/juegos/porras', emoji: '🎯', label: 'Porras', bg: 'bg-sun/12 text-sun' },
           { to: '/juegos/rankings', emoji: '🏆', label: 'Rankings', bg: 'bg-grape/15 text-[#b79cff]' },
@@ -115,6 +116,8 @@ export default function HomePage() {
           </motion.div>
         ))}
       </section>
+
+      <NextPlanCard />
 
       {/* Recomendado */}
       <section className="mt-8">
@@ -249,5 +252,26 @@ export default function HomePage() {
 
       <NameSheet open={nameOpen} onClose={() => setNameOpen(false)} />
     </div>
+  );
+}
+
+/** El próximo plan con fecha, con cuenta atrás. */
+function NextPlanCard() {
+  const { rows } = plansStore.use();
+  const p = nextPlan(rows);
+  if (!p) return null;
+  return (
+    <Link to="/planes" onClick={() => haptic('tap')} className="mt-4 flex items-center gap-3 rounded-3xl border border-line bg-smoke p-3 active:scale-[0.98]">
+      <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-ash text-2xl">{p.emoji}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[11px] font-bold tracking-wider text-mute uppercase">Próximo plan</span>
+        <span className="block truncate font-display text-lg leading-tight font-extrabold">{p.title}</span>
+        <span className="block text-xs text-soft">
+          {formatPlanDate(p.plan_date!)}
+          {p.people.length ? ` · ${p.people.length} apuntados` : ''}
+        </span>
+      </span>
+      <span className="shrink-0 rounded-full bg-flame/15 px-3 py-1.5 text-xs font-extrabold text-flame">{countdown(p.plan_date!)}</span>
+    </Link>
   );
 }

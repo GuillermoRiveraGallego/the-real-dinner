@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { ChevronLeft } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { haptic, unlockAudio } from '../lib/feedback';
 import { WHEEL_COLORS } from '../lib/wheel';
@@ -41,6 +42,9 @@ const MODES = [
 export default function DecidePage() {
   return (
     <div className="px-4 pt-[calc(env(safe-area-inset-top)+1rem)]">
+      <Link to="/restaurantes" className="mb-2 inline-flex items-center gap-1 rounded-full bg-smoke py-1.5 pr-3 pl-2 text-xs font-bold text-soft active:scale-95">
+        <ChevronLeft className="size-4" /> Restaurantes
+      </Link>
       <p className="text-sm font-semibold text-mute">Cuatro formas de acabar con el debate</p>
       <h1 className="font-display text-4xl leading-none font-extrabold tracking-tight">
         ¿Cómo lo <span className="text-flame">decidimos</span>?

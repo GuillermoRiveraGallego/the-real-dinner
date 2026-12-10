@@ -36,6 +36,7 @@ export default defineConfig({
           { src: 'maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
         shortcuts: [
+          { name: 'Planes', url: `${BASE}planes`, icons: [{ src: 'pwa-192.png', sizes: '192x192' }] },
           { name: 'Ruleta', url: `${BASE}decidir/ruleta`, icons: [{ src: 'pwa-192.png', sizes: '192x192' }] },
           { name: 'Selector de dedos', url: `${BASE}decidir/dedos`, icons: [{ src: 'pwa-192.png', sizes: '192x192' }] },
         ],
@@ -60,7 +61,8 @@ export default defineConfig({
             },
           },
           {
-            urlPattern: ({ request, url }) => request.destination === 'image' && url.origin !== self.location.origin && !url.hostname.endsWith('.supabase.co'),
+            // Las teselas de OpenStreetMap no se guardan aquí: su política pide respetar su caché HTTP.
+            urlPattern: ({ request, url }) => request.destination === 'image' && url.origin !== self.location.origin && !url.hostname.endsWith('.supabase.co') && !url.hostname.endsWith('openstreetmap.org'),
             handler: 'CacheFirst',
             options: {
               cacheName: 'images',
