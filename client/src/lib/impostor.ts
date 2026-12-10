@@ -37,7 +37,7 @@ export const CATEGORIES: WordCategory[] = [
     words: w(`
       Nacho Lara | Alarma
       Marta | Pastillas
-      Guille
+      Guille | Gafas
       Ioana | Rubio
       Lucía | Alturas
       Marco | Rascacielos
